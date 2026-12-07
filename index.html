@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-contrast="normal" data-text="md" data-motion="full" class="preload">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="BreachPoint is a browser-based cyber attack response simulator for incident response training.">
+<title>BreachPoint | Cyber Attack Response Simulator</title>
+<style>
+:root{
+  --bg:#0a1020;--surface:#0f192d;--surface-2:#14203a;--surface-3:#1b2a48;
+  --border:#283a5e;--border-strong:#3d5380;--text:#eaf0f8;--muted:#a9b5ca;
+  --brand:#007c43;--brand-hover:#00924f;--brand-soft:rgba(0,168,90,.16);--brand-text:#6ee7a8;--on-brand:#ffffff;
+  --focus:#7cf0b4;
+  --low:#82b8ff;--med:#f4c656;--high:#ffa56f;--crit:#ff8585;--ok:#6ee7a8;
+  --low-bg:rgba(130,184,255,.14);--med-bg:rgba(244,198,86,.14);--high-bg:rgba(255,165,111,.14);--crit-bg:rgba(255,133,133,.15);--ok-bg:rgba(110,231,168,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.28);
+  --radius:14px;--radius-sm:10px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+html[data-theme="light"]{
+  --bg:#f2f5f9;--surface:#ffffff;--surface-2:#f6f8fb;--surface-3:#e9eef5;
+  --border:#d3dbe6;--border-strong:#a9b6c8;--text:#122033;--muted:#4a586d;
+  --brand:#007c43;--brand-hover:#006636;--brand-soft:#e6f1e2;--brand-text:#006636;--on-brand:#ffffff;
+  --focus:#0b5cd5;
+  --low:#1c5cbf;--med:#7f5400;--high:#ad430a;--crit:#bb1f28;--ok:#0b7038;
+  --low-bg:#e8f0fc;--med-bg:#fbf1dc;--high-bg:#fcebe0;--crit-bg:#fce6e7;--ok-bg:#e4f4ea;
+  --shadow:0 1px 2px rgba(16,32,51,.06),0 8px 24px rgba(16,32,51,.08);
+}
+html[data-contrast="high"][data-theme="dark"]{
+  --bg:#000;--surface:#000;--surface-2:#0a0a0a;--surface-3:#141414;--border:#ffffff;--border-strong:#ffffff;--text:#ffffff;--muted:#e6e6e6;
+  --focus:#ffff00;--low:#9cc9ff;--med:#ffe066;--high:#ffb380;--crit:#ff9e9e;--ok:#8dffc0;--brand-text:#8dffc0;
+}
+html[data-contrast="high"][data-theme="light"]{
+  --bg:#fff;--surface:#fff;--surface-2:#fff;--surface-3:#f0f0f0;--border:#000;--border-strong:#000;--text:#000;--muted:#1a1a1a;
+  --focus:#0040c0;--low:#003a99;--med:#5c3b00;--high:#7a2a00;--crit:#8f0007;--ok:#00562a;--brand-text:#00562a;
+}
+html{font-size:15px;-webkit-text-size-adjust:100%}
+html[data-text="lg"]{font-size:17px} html[data-text="xl"]{font-size:19px}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5;font-size:1rem}
+html.preload *{transition:none!important}
+html[data-motion="full"]:not(.preload) *{transition:background-color .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),box-shadow .18s var(--ease)}
+html[data-motion="reduce"] *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+h1,h2,h3{line-height:1.25;margin:0}
+h1{font-size:1.85rem;font-weight:750;letter-spacing:-.01em}
+h2{font-size:1.1rem;font-weight:700}
+h3{font-size:.98rem;font-weight:650}
+p{margin:.4rem 0}
+a{color:var(--brand-text)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--brand);color:var(--on-brand);padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none}
+.skip:focus{top:12px}
+.muted{color:var(--muted)}
+.eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--brand-text);margin:0 0 .3rem}
+
+/* App bar */
+.appbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.appbar-in{max-width:1400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.6rem 1.25rem}
+.logo{display:flex;align-items:center;gap:.6rem;background:none;border:0;padding:.25rem;cursor:pointer;text-align:left}
+.logo-mark{width:34px;height:34px;border-radius:9px;background:var(--brand);display:grid;place-items:center;flex:none}
+.logo-mark svg{width:20px;height:20px}
+.logo-name{font-weight:800;font-size:1.12rem;letter-spacing:.01em;display:block}
+.logo-name span{color:var(--brand-text)}
+.logo-sub{font-size:.75rem;color:var(--muted);display:block}
+.nav{display:flex;gap:.35rem;flex-wrap:wrap}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:40px;padding:.5rem 1rem;border-radius:10px;border:1px solid var(--brand);background:var(--brand);color:var(--on-brand);font-weight:650;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover:not(:disabled){background:var(--brand-hover);border-color:var(--brand-hover)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--border-strong)}
+.btn.ghost:hover:not(:disabled){background:var(--surface-3);border-color:var(--border-strong)}
+.btn.quiet{background:transparent;border-color:transparent;color:var(--text)}
+.btn.quiet:hover:not(:disabled){background:var(--surface-3)}
+.btn.danger{background:transparent;color:var(--crit);border-color:var(--crit)}
+.btn.danger:hover{background:var(--crit-bg)}
+.btn.sm{min-height:34px;padding:.3rem .75rem;font-size:.87rem}
+.btn.lg{min-height:48px;padding:.7rem 1.4rem;font-size:1.02rem}
+.btn.block{width:100%}
+.btn svg{width:18px;height:18px;flex:none}
+kbd{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;border:1px solid var(--border-strong);border-bottom-width:2px;border-radius:5px;padding:0 .35rem;background:var(--surface-2)}
+
+/* Layout */
+main{max-width:1400px;margin:0 auto;padding:1.25rem}
+main:focus{outline:none}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.2rem;box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.8rem}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem}
+.tag{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;font-weight:600;padding:.15rem .6rem;border-radius:999px;border:1px solid var(--border-strong);color:var(--muted);background:var(--surface-2)}
+.tag.lvl-1{color:var(--ok);border-color:var(--ok);background:var(--ok-bg)}
+.tag.lvl-2{color:var(--med);border-color:var(--med);background:var(--med-bg)}
+.tag.lvl-3{color:var(--high);border-color:var(--high);background:var(--high-bg)}
+.tag.lvl-4{color:var(--crit);border-color:var(--crit);background:var(--crit-bg)}
+
+/* Home */
+.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:1.25rem;align-items:stretch;margin:.5rem 0 1.5rem}
+.hero-main{padding:2rem;background:linear-gradient(135deg,var(--brand-soft),transparent 70%),var(--surface)}
+.hero-main h1{font-size:2.2rem;max-width:22ch}
+.hero-main p{max-width:60ch;color:var(--muted);font-size:1.03rem}
+.hero-cta{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.2rem}
+.feature-list{list-style:none;margin:0;padding:0;display:grid;gap:.9rem}
+.feature-list li{display:grid;grid-template-columns:36px 1fr;gap:.75rem;align-items:start}
+.f-ico{width:36px;height:36px;border-radius:9px;background:var(--brand-soft);color:var(--brand-text);display:grid;place-items:center}
+.f-ico svg{width:20px;height:20px}
+.f-t{font-weight:650;display:block}
+.f-d{color:var(--muted);font-size:.9rem}
+.section-h{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin:1.5rem 0 .8rem}
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+.sc-card{display:flex;flex-direction:column;gap:.65rem}
+.sc-card p{color:var(--muted);font-size:.92rem;flex:1}
+.sc-meta{display:flex;gap:1rem;font-size:.82rem;color:var(--muted);flex-wrap:wrap}
+.sc-meta b{color:var(--text)}
+details.howto{margin-top:1.25rem}
+details.howto summary{cursor:pointer;font-weight:700;font-size:1.05rem;list-style-position:outside}
+details.howto ol{margin:.8rem 0 0 1.2rem;padding:0;color:var(--muted)}
+details.howto li{margin:.35rem 0}
+details.howto li b{color:var(--text)}
+
+/* Setup */
+.back{margin-bottom:.9rem}
+.setup-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:1.25rem;align-items:start}
+.setup-grid h2{margin:1.2rem 0 .5rem}
+.chk-list{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.chk-list li{display:flex;justify-content:space-between;gap:.5rem;padding:.5rem .7rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);font-size:.92rem}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0;margin-bottom:.6rem}
+.diffs{display:grid;gap:.6rem}
+.diff{position:relative;display:block;cursor:pointer}
+.diff input{position:absolute;opacity:0;width:1px;height:1px}
+.diff-body{display:grid;grid-template-columns:22px 1fr auto;gap:.2rem .7rem;align-items:start;padding:.85rem 1rem;border:2px solid var(--border);border-radius:12px;background:var(--surface-2)}
+.diff-body::before{content:"";grid-row:1 / span 2;width:18px;height:18px;margin-top:3px;border-radius:50%;border:2px solid var(--border-strong);box-shadow:inset 0 0 0 3px var(--surface-2)}
+.diff input:checked + .diff-body{border-color:var(--brand);background:var(--brand-soft)}
+.diff input:checked + .diff-body::before{border-color:var(--brand);background:var(--brand)}
+.diff input:focus-visible + .diff-body{outline:3px solid var(--focus);outline-offset:2px}
+.diff-name{font-weight:700}
+.diff-mult{font-size:.8rem;font-weight:700;color:var(--brand-text);white-space:nowrap}
+.diff-desc{grid-column:2 / 4;color:var(--muted);font-size:.88rem}
+details.custom{margin-top:1rem;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)}
+details.custom summary{cursor:pointer;padding:.75rem 1rem;font-weight:650}
+.custom-grid{display:grid;grid-template-columns:1fr 1fr;gap:.85rem 1rem;padding:0 1rem 1rem}
+.fld label,.fld .lbl{display:block;font-size:.82rem;font-weight:650;margin-bottom:.25rem}
+.fld .help{font-size:.78rem;color:var(--muted);margin-top:.2rem}
+select{width:100%;min-height:40px;background:var(--surface);color:var(--text);border:1px solid var(--border-strong);border-radius:9px;padding:.4rem .6rem}
+.check{display:flex;gap:.55rem;align-items:flex-start;font-size:.9rem;cursor:pointer}
+.check input{width:18px;height:18px;margin-top:2px;accent-color:var(--brand);flex:none}
+.cfg-summary{margin:1rem 0;padding:.8rem 1rem;border-radius:12px;border:1px dashed var(--border-strong);font-size:.88rem;color:var(--muted)}
+.cfg-summary b{color:var(--text)}
+
+/* Game */
+.kpis{display:grid;grid-template-columns:minmax(210px,1.5fr) repeat(4,minmax(120px,1fr)) auto;gap:1rem;align-items:center;margin-bottom:1rem}
+.kpi .lbl{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kpi .val{font-weight:750;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.kpi h1{font-size:1.2rem}
+.bar{height:8px;border-radius:999px;background:var(--surface-3);overflow:hidden;margin-top:.35rem;border:1px solid var(--border)}
+.bar>i{display:block;height:100%;width:0;background:var(--brand)}
+html[data-motion="full"] .bar>i{transition:width .35s var(--ease)}
+.bar.impact>i{background:linear-gradient(90deg,var(--med),var(--crit))}
+.pips{display:flex;gap:4px;margin-top:.35rem;flex-wrap:wrap}
+.pip{width:14px;height:14px;border-radius:4px;border:2px solid var(--brand);background:transparent}
+.pip.on{background:var(--brand)}
+.kpi-actions{display:flex;flex-direction:column;gap:.4rem}
+.grid3{display:grid;grid-template-columns:minmax(250px,1fr) minmax(330px,1.35fr) minmax(280px,1fr);gap:1rem;align-items:start}
+.pane{display:flex;flex-direction:column;min-width:0}
+.pane h2{display:flex;align-items:center;gap:.5rem}
+.count{font-size:.78rem;font-weight:700;color:var(--muted);background:var(--surface-3);border-radius:999px;padding:.05rem .55rem}
+.asset-list{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.asset{display:block;width:100%;text-align:left;padding:.7rem .8rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);cursor:pointer}
+.asset:hover{border-color:var(--border-strong)}
+.asset[aria-pressed="true"]{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);background:var(--brand-soft)}
+.asset .r1{display:flex;align-items:center;justify-content:space-between;gap:.4rem;font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.asset .r2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.25rem}
+.asset .nm{font-weight:650;font-size:.95rem}
+.chip{display:inline-flex;align-items:center;gap:.3rem;font-size:.72rem;font-weight:750;padding:.12rem .5rem;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.c-crit{color:var(--crit);background:var(--crit-bg);border-color:color-mix(in srgb,var(--crit) 40%,transparent)}
+.c-high{color:var(--high);background:var(--high-bg);border-color:color-mix(in srgb,var(--high) 40%,transparent)}
+.c-med{color:var(--med);background:var(--med-bg);border-color:color-mix(in srgb,var(--med) 40%,transparent)}
+.c-low{color:var(--low);background:var(--low-bg);border-color:color-mix(in srgb,var(--low) 40%,transparent)}
+.c-ok{color:var(--ok);background:var(--ok-bg);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.c-mute{color:var(--muted);background:var(--surface-3);border-color:var(--border)}
+.c-crit::before{border-radius:2px;transform:rotate(45deg)}
+.c-med::before{border-radius:1px}
+.crit-flag{color:var(--crit);border:1px solid var(--crit);border-radius:4px;padding:0 .3rem;font-size:.65rem;letter-spacing:.05em}
+.alerts{display:flex;flex-direction:column;gap:.6rem;max-height:620px;overflow:auto;padding:2px 4px 2px 2px}
+.alert{border:1px solid var(--border);border-left:5px solid var(--low);border-radius:var(--radius-sm);background:var(--surface-2);padding:.7rem .85rem}
+.alert.s-Medium{border-left-color:var(--med)} .alert.s-High{border-left-color:var(--high)} .alert.s-Critical{border-left-color:var(--crit)}
+.alert:focus{outline:3px solid var(--focus);outline-offset:2px}
+.alert-top{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:.25rem}
+.sev{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.sev.s-Low{color:var(--low)} .sev.s-Medium{color:var(--med)} .sev.s-High{color:var(--high)} .sev.s-Critical{color:var(--crit)}
+.alert h3{font-size:.95rem;font-weight:650}
+.alert .meta{font-size:.8rem;color:var(--muted);margin:.2rem 0 .55rem}
+.alert .row{display:flex;gap:.45rem;flex-wrap:wrap}
+.finding{font-size:.88rem;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:.6rem .7rem;margin:.2rem 0 .55rem}
+.verdict{font-weight:750;display:block;margin-bottom:.15rem}
+.verdict.tp{color:var(--crit)} .verdict.fp{color:var(--ok)} .verdict.done{color:var(--ok)}
+.mitre{font-family:ui-monospace,Consolas,monospace;font-size:.78rem;color:var(--muted)}
+.hint{margin-top:.45rem;padding:.45rem .6rem;border-radius:8px;background:var(--brand-soft);color:var(--text);font-size:.84rem;border-left:3px solid var(--brand)}
+.empty{color:var(--muted);font-size:.9rem;padding:1rem;text-align:center;border:1px dashed var(--border-strong);border-radius:12px}
+.act-list{list-style:none;margin:.75rem 0 0;padding:0;display:grid;gap:.45rem}
+.act{display:block;width:100%;text-align:left;padding:.6rem .75rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);cursor:pointer}
+.act:hover:not(:disabled){border-color:var(--brand)}
+.act:disabled{opacity:.5;cursor:not-allowed}
+.act .r1{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}
+.act .nm{font-weight:650;font-size:.93rem}
+.act .cost{font-size:.78rem;font-weight:800;color:var(--brand-text);white-space:nowrap}
+.act .d{font-size:.8rem;color:var(--muted);margin-top:.15rem}
+.act .scope{font-size:.7rem;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.act-group{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:.6rem 0 .1rem}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:1rem;margin-top:1rem;align-items:start}
+.lower>*,.grid3>*,.kpis>*{min-width:0}
+
+/* Attack map */
+.legend{display:flex;gap:.4rem;flex-wrap:wrap}
+.map-scroll{overflow:auto;border-radius:12px;border:1px solid var(--border);background:var(--surface-2)}
+.map-inner{position:relative;display:flex;gap:2.4rem;padding:1rem 1.2rem;min-width:min-content}
+.map-svg{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
+.map-svg path{fill:none;stroke-width:2}
+.map-svg .e-idle{stroke:var(--border-strong);stroke-dasharray:5 5}
+.map-svg .e-taken{stroke:var(--crit)}
+.map-svg .e-fixed{stroke:var(--ok)}
+.map-svg .e-blocked{stroke:var(--ok);stroke-dasharray:2 5}
+.map-col{position:relative;z-index:1;display:flex;flex-direction:column;gap:.6rem;min-width:190px;max-width:220px}
+.map-col-h{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.map-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.7rem;justify-content:center;flex:1}
+.node{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:.55rem .65rem;font-size:.82rem}
+.node.n-active{border-color:var(--crit);box-shadow:0 0 0 1px var(--crit)}
+.node.n-unconf{border-color:var(--med);border-style:dashed}
+.node.n-remediated,.node.n-prevented{border-color:var(--ok)}
+.node.n-executed{border-color:var(--crit);background:var(--crit-bg)}
+.node.n-unknown{opacity:.75;border-style:dashed}
+.node.n-final{border-width:2px}
+.node .nt{font-weight:650;line-height:1.3;margin:.2rem 0}
+.node .ns{color:var(--muted);font-size:.76rem}
+
+/* Log */
+.log{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto;font-size:.86rem}
+.log li{display:grid;grid-template-columns:2.6rem 1fr;gap:.4rem;padding:.45rem .2rem;border-bottom:1px solid var(--border)}
+.log .t{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:700;font-size:.78rem;padding-top:.1rem}
+.log .k-good{color:var(--ok)} .log .k-bad{color:var(--crit)} .log .k-warn{color:var(--med)} .log .k-sys{color:var(--brand-text)}
+.scroll-region:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:1.25rem;transform:translateX(-50%);z-index:60;background:var(--text);color:var(--bg);padding:.65rem 1rem;border-radius:10px;font-weight:600;box-shadow:var(--shadow);max-width:min(560px,92vw);text-align:center}
+
+/* Debrief */
+.result{padding:1.6rem;border-radius:var(--radius);border:1px solid var(--border);margin-bottom:1rem;display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center}
+.result.win{background:linear-gradient(135deg,var(--ok-bg),var(--surface) 70%)}
+.result.lose{background:linear-gradient(135deg,var(--crit-bg),var(--surface) 70%)}
+.result h1{margin:.2rem 0 .3rem}
+.scorebox{text-align:center;padding:.8rem 1.2rem;border-radius:12px;background:var(--surface);border:1px solid var(--border)}
+.score{font-size:2.4rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.grade{font-size:2.4rem;font-weight:800;color:var(--brand-text);line-height:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.7rem;margin-bottom:1rem}
+.stat{padding:.8rem .9rem;border-radius:12px;border:1px solid var(--border);background:var(--surface)}
+.stat .l{font-size:.78rem;color:var(--muted)}
+.stat .v{font-size:1.3rem;font-weight:750}
+.deb-grid{display:grid;grid-template-columns:1fr 1.6fr;gap:1rem;align-items:start;margin-bottom:1rem}
+.timeline{list-style:none;margin:0;padding:0;position:relative}
+.timeline li{position:relative;padding:0 0 .9rem 1.5rem;font-size:.9rem}
+.timeline li::before{content:"";position:absolute;left:5px;top:.45rem;width:10px;height:10px;border-radius:50%;background:var(--border-strong)}
+.timeline li::after{content:"";position:absolute;left:9px;top:1.1rem;bottom:0;width:2px;background:var(--border)}
+.timeline li:last-child::after{display:none}
+.timeline li.k-bad::before{background:var(--crit)} .timeline li.k-good::before{background:var(--ok)} .timeline li.k-warn::before{background:var(--med)}
+.timeline .tt{font-size:.75rem;color:var(--muted);font-weight:700}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+caption{text-align:left;color:var(--muted);font-size:.85rem;padding-bottom:.5rem}
+th,td{border-bottom:1px solid var(--border);padding:.6rem;text-align:left;vertical-align:top}
+th{font-size:.72rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.tips{margin:0;padding-left:1.2rem} .tips li{margin:.45rem 0}
+.rowbtns{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+
+/* Tutorial */
+.tut{position:fixed;right:1.25rem;bottom:1.25rem;z-index:50;width:min(400px,calc(100vw - 2rem));max-height:calc(100vh - 2.5rem);overflow:auto;background:var(--surface);border:2px solid var(--brand);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.35);padding:1rem 1.1rem}
+.tut-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.4rem}
+.tut-prog{height:5px;border-radius:999px;background:var(--surface-3);overflow:hidden;margin:.2rem 0 .7rem}
+.tut-prog i{display:block;height:100%;background:var(--brand)}
+.tut h2{font-size:1.05rem;margin-bottom:.3rem}
+.tut-body{font-size:.92rem}
+.tut-body p{margin:.35rem 0}
+.tut-wait{display:flex;gap:.5rem;align-items:flex-start;margin-top:.6rem;padding:.5rem .65rem;border-radius:9px;background:var(--brand-soft);font-size:.86rem;font-weight:600}
+.tut-btns{display:flex;justify-content:space-between;gap:.5rem;margin-top:.8rem}
+.tut.min .tut-body,.tut.min .tut-btns,.tut.min .tut-prog,.tut.min .tut-wait{display:none}
+.tut-target{outline:3px solid var(--brand)!important;outline-offset:4px;border-radius:12px;box-shadow:0 0 0 8px var(--brand-soft)!important}
+
+/* Dialogs */
+dialog{border:1px solid var(--border-strong);border-radius:16px;background:var(--surface);color:var(--text);padding:0;width:min(520px,calc(100vw - 2rem));box-shadow:0 24px 60px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(5,10,20,.6)}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.2rem;border-bottom:1px solid var(--border)}
+.dlg-b{padding:1rem 1.2rem;display:grid;gap:1rem}
+.dlg-f{display:flex;justify-content:flex-end;gap:.5rem;padding:.9rem 1.2rem;border-top:1px solid var(--border)}
+.keys-table td:first-child{white-space:nowrap;width:1%}
+
+@media (forced-colors: active){
+  .chip,.node,.alert,.asset,.act,.card,.diff-body{border:1px solid CanvasText}
+  .asset[aria-pressed="true"],.diff input:checked + .diff-body{outline:3px solid Highlight}
+  .bar>i,.pip.on{background:Highlight}
+}
+@media (max-width:1150px){
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .kpis .kpi-title{grid-column:1 / -1}
+  .grid3{grid-template-columns:1fr 1fr}
+  .pane-acts{grid-column:1 / -1}
+  .lower,.deb-grid,.setup-grid,.hero{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+  main{padding:.8rem}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi-actions{grid-column:1 / -1;flex-direction:row}
+  .grid3,.custom-grid{grid-template-columns:1fr}
+  .hero-main{padding:1.3rem}.hero-main h1{font-size:1.6rem}
+  .result{grid-template-columns:1fr}
+  .logo-sub{display:none}
+  .nav .btn .lbl{display:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="appbar">
+  <div class="appbar-in">
+    <button type="button" class="logo" data-go="home" aria-label="BreachPoint home">
+      <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+      <span><span class="logo-name">Breach<span>Point</span></span><span class="logo-sub">Cyber Attack Response Simulator</span></span>
+    </button>
+    <nav class="nav" aria-label="Main">
+      <button type="button" class="btn quiet sm" data-tut-start aria-label="Tutorial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg><span class="lbl">Tutorial</span></button>
+      <button type="button" class="btn quiet sm" data-open="dlg-keys" aria-label="Keyboard shortcuts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span class="lbl">Shortcuts</span></button>
+      <button type="button" class="btn quiet sm" data-open="dlg-settings" aria-label="Accessibility and settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span class="lbl">Accessibility &amp; settings</span></button>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+<!-- HOME -->
+<section class="screen" id="scr-home" aria-labelledby="home-title">
+  <div class="hero">
+    <div class="card hero-main">
+      <p class="eyebrow">Incident response training</p>
+      <h1 id="home-title" tabindex="-1">Stop the attack before it reaches its objective.</h1>
+      <p>You are the incident responder on shift. Triage alerts, separate real threats from noise, and break the attack chain while keeping the business running. Attackers adapt, so every scenario can unfold along more than one path.</p>
+      <div class="hero-cta">
+        <button type="button" class="btn lg" data-tut-start>Start the guided tutorial</button>
+        <button type="button" class="btn ghost lg" id="btn-browse">Browse scenarios</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2 style="margin-bottom:.9rem">What you will practice</h2>
+      <ul class="feature-list">
+        <li><span class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="19" r="2.5"/><path d="M6 8.5v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-2M12 13.5v3"/></svg></span><span><span class="f-t">Branching attack paths</span><span class="f-d">Attackers choose between routes and switch when you block one.</span></span></li>
+        <li><span class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span><span class="f-t">Alert triage under pressure</span><span class="f-d">Severity can mislead. Investigate before you act.</span></span></li>
+        <li><span class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span><span class="f-t">Three difficulty levels plus custom settings</span><span class="f-d">Tune time, resources, noise, attacker behavior, and visibility.</span></span></li>
+        <li><span class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3"/></svg></span><span><span class="f-t">MITRE ATT&amp;CK mapped debriefs</span><span class="f-d">Every stage links to a real technique, with exportable results.</span></span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-h"><div><p class="eyebrow">Missions</p><h2 id="sc-heading" tabindex="-1">Choose a scenario</h2></div></div>
+  <ul class="sc-grid" id="sc-list" style="list-style:none;margin:0;padding:0" aria-labelledby="sc-heading"></ul>
+
+  <details class="card howto">
+    <summary>How to play</summary>
+    <ol>
+      <li>Each <b>turn</b> is one hour. You get a set number of <b>action points (AP)</b> per turn.</li>
+      <li><b>Investigate</b> an alert (1 AP) to confirm whether it is real and to reveal the attacker technique. Some high-severity alerts are harmless and some low-severity alerts are real.</li>
+      <li>Select an <b>asset</b> in the Environment panel, then choose a <b>response action</b>. Org-wide controls do not need a target.</li>
+      <li>The <b>attack path map</b> shows how stages connect. Attackers branch: blocking one route can push them to another.</li>
+      <li><b>Persistent controls</b> (isolate, patch, block, MFA, DLP) stay in place and can stop future steps. One-time fixes (reset, reimage, purge) can be undone if the attacker still holds an earlier foothold.</li>
+      <li>Active compromises and disruptive actions raise <b>Business impact</b>. At 100 the business goes offline.</li>
+      <li>Remove every active foothold to win. If the attacker reaches any objective, the breach succeeds.</li>
+    </ol>
+  </details>
+</section>
+
+<!-- SETUP -->
+<section class="screen" id="scr-setup" aria-labelledby="setup-title" hidden>
+  <button type="button" class="btn ghost sm back" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>All scenarios</button>
+  <div class="setup-grid">
+    <div class="card">
+      <p class="eyebrow" id="setup-type"></p>
+      <h1 id="setup-title" tabindex="-1"></h1>
+      <div class="tags" id="setup-tags" style="margin:.6rem 0"></div>
+      <p id="setup-brief" class="muted"></p>
+      <h2>Environment</h2>
+      <ul class="chk-list" id="setup-assets"></ul>
+      <h2>Attacker objectives</h2>
+      <p class="muted" style="font-size:.9rem;margin-top:0">The attacker wins by reaching any one of these.</p>
+      <ul class="chk-list" id="setup-objs"></ul>
+    </div>
+    <div class="card">
+      <fieldset>
+        <legend><h2>Difficulty</h2></legend>
+        <div class="diffs" id="diffs"></div>
+      </fieldset>
+      <details class="custom" id="custom">
+        <summary>Customize settings</summary>
+        <div class="custom-grid" id="custom-grid"></div>
+      </details>
+      <div class="cfg-summary" id="cfg-summary" aria-live="polite"></div>
+      <button type="button" class="btn lg block" id="btn-start">Start mission</button>
+    </div>
+  </div>
+</section>
+
+<!-- GAME -->
+<section class="screen" id="scr-game" aria-labelledby="g-name" hidden>
+  <div class="card kpis" id="kpis">
+    <div class="kpi kpi-title">
+      <div class="lbl" id="g-type"></div>
+      <h1 id="g-name" tabindex="-1"></h1>
+      <div class="tags" style="margin-top:.3rem"><span class="tag" id="g-diff"></span></div>
+    </div>
+    <div class="kpi"><div class="lbl" id="lbl-turn">Turn</div><div class="val" id="g-turn"></div><div class="bar" role="progressbar" aria-labelledby="lbl-turn" id="g-turnbar"><i></i></div></div>
+    <div class="kpi"><div class="lbl" id="lbl-ap">Action points</div><div class="val" id="g-ap"></div><div class="pips" id="g-pips" aria-hidden="true"></div></div>
+    <div class="kpi"><div class="lbl" id="lbl-impact">Business impact</div><div class="val" id="g-impact"></div><div class="bar impact" role="progressbar" aria-labelledby="lbl-impact" id="g-impactbar"><i></i></div></div>
+    <div class="kpi"><div class="lbl">Active footholds</div><div class="val" id="g-foot"></div><div class="muted" style="font-size:.78rem" id="g-foot-sub"></div></div>
+    <div class="kpi-actions">
+      <button type="button" class="btn" id="btn-end">End turn <kbd aria-hidden="true" style="background:transparent;color:inherit;border-color:rgba(255,255,255,.6)">E</kbd></button>
+      <button type="button" class="btn ghost sm" id="btn-quit">Abandon</button>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <section class="card pane" id="pane-assets" aria-labelledby="h-assets">
+      <div class="card-h"><h2 id="h-assets" tabindex="-1">Environment</h2></div>
+      <ul class="asset-list" id="g-assets"></ul>
+    </section>
+    <section class="card pane" id="pane-alerts" aria-labelledby="h-alerts">
+      <div class="card-h"><h2 id="h-alerts" tabindex="-1">Alert queue <span class="count" id="g-alertcount"></span></h2></div>
+      <div class="alerts scroll-region" id="g-alerts" tabindex="0" role="region" aria-label="Open alerts"></div>
+    </section>
+    <section class="card pane pane-acts" id="pane-acts" aria-labelledby="h-acts">
+      <div class="card-h"><h2 id="h-acts" tabindex="-1">Response actions</h2></div>
+      <div class="fld"><label for="g-target">Target asset</label><select id="g-target"></select><div class="help">Or select an asset card in Environment.</div></div>
+      <div id="g-acts"></div>
+    </section>
+  </div>
+
+  <div class="lower">
+    <section class="card" id="pane-map" aria-labelledby="h-map">
+      <div class="card-h"><h2 id="h-map" tabindex="-1">Attack path map</h2><div class="legend" aria-hidden="true"><span class="chip c-crit">Active</span><span class="chip c-med">Unconfirmed</span><span class="chip c-ok">Contained</span><span class="chip c-mute">Not reached</span></div></div>
+      <p class="muted" style="font-size:.86rem;margin-top:-.3rem" id="g-mapnote"></p>
+      <div class="map-scroll scroll-region" tabindex="0" role="region" aria-label="Attack path map, scrollable"><div class="map-inner" id="g-map"></div></div>
+    </section>
+    <section class="card" id="pane-log" aria-labelledby="h-log">
+      <div class="card-h"><h2 id="h-log" tabindex="-1">Event log</h2></div>
+      <ol class="log scroll-region" id="g-log" tabindex="0" aria-label="Event log, newest first"></ol>
+    </section>
+  </div>
+</section>
+
+<!-- DEBRIEF -->
+<section class="screen" id="scr-debrief" aria-labelledby="d-title" hidden>
+  <div class="result" id="d-result"><h1 id="d-title" tabindex="-1">Debrief</h1></div>
+  <div class="stats" id="d-stats"></div>
+  <div class="deb-grid">
+    <section class="card" aria-labelledby="h-tl"><h2 id="h-tl" style="margin-bottom:.8rem">How the attack unfolded</h2><ol class="timeline" id="d-timeline"></ol></section>
+    <section class="card" aria-labelledby="h-tips"><h2 id="h-tips" style="margin-bottom:.6rem">Coaching notes</h2><ul class="tips" id="d-tips"></ul>
+      <h2 style="margin:1.2rem 0 .5rem">Stages the attacker never reached</h2><ul class="tips" id="d-routes"></ul></section>
+  </div>
+  <section class="card" aria-labelledby="h-tbl"><h2 id="h-tbl" style="margin-bottom:.6rem">Stage-by-stage review</h2>
+    <div class="tablewrap scroll-region" tabindex="0" role="region" aria-label="Stage review table, scrollable"><table id="d-table"></table></div></section>
+  <div class="rowbtns">
+    <button type="button" class="btn" id="btn-replay">Replay scenario</button>
+    <button type="button" class="btn ghost" id="btn-change">Change difficulty</button>
+    <button type="button" class="btn ghost" data-go="home">Choose another scenario</button>
+    <button type="button" class="btn ghost" id="btn-csv">Export results (CSV)</button>
+  </div>
+</section>
+</main>
+
+<!-- TUTORIAL PANEL -->
+<aside class="tut" id="tut" aria-labelledby="tut-title" hidden>
+  <div class="tut-top">
+    <span class="eyebrow" id="tut-step" style="margin:0"></span>
+    <div style="display:flex;gap:.25rem">
+      <button type="button" class="btn quiet sm" id="tut-min" aria-expanded="true">Minimize</button>
+      <button type="button" class="btn quiet sm" id="tut-exit">Exit tutorial</button>
+    </div>
+  </div>
+  <div class="tut-prog" aria-hidden="true"><i id="tut-bar"></i></div>
+  <h2 id="tut-title" tabindex="-1"></h2>
+  <div class="tut-body" id="tut-body" aria-live="polite"></div>
+  <div class="tut-wait" id="tut-wait" hidden></div>
+  <div class="tut-btns"><button type="button" class="btn ghost sm" id="tut-back">Back</button><button type="button" class="btn sm" id="tut-next">Next</button></div>
+</aside>
+
+<!-- SETTINGS -->
+<dialog id="dlg-settings" aria-labelledby="set-title">
+  <div class="dlg-h"><h2 id="set-title">Accessibility &amp; settings</h2><button type="button" class="btn quiet sm" data-close-dlg aria-label="Close settings">Close</button></div>
+  <div class="dlg-b">
+    <div class="fld"><label for="set-theme">Theme</label><select id="set-theme"><option value="system">Match system</option><option value="dark">Dark</option><option value="light">Light</option></select></div>
+    <div class="fld"><label for="set-text">Text size</label><select id="set-text"><option value="md">Default</option><option value="lg">Large</option><option value="xl">Extra large</option></select></div>
+    <label class="check"><input type="checkbox" id="set-contrast"><span><b>High contrast</b><br><span class="muted">Stronger borders and maximum text contrast.</span></span></label>
+    <label class="check"><input type="checkbox" id="set-motion"><span><b>Reduce motion</b><br><span class="muted">Turns off animation. Your system setting is also respected.</span></span></label>
+    <label class="check"><input type="checkbox" id="set-keys"><span><b>Single-key shortcuts</b><br><span class="muted">Turn off if you use speech input or find accidental key presses a problem.</span></span></label>
+    <label class="check"><input type="checkbox" id="set-announce"><span><b>Announce turn summaries</b><br><span class="muted">Screen readers hear what the attacker did after each turn.</span></span></label>
+  </div>
+  <div class="dlg-f"><button type="button" class="btn" data-close-dlg>Done</button></div>
+</dialog>
+
+<!-- SHORTCUTS -->
+<dialog id="dlg-keys" aria-labelledby="keys-title">
+  <div class="dlg-h"><h2 id="keys-title">Keyboard shortcuts</h2><button type="button" class="btn quiet sm" data-close-dlg aria-label="Close shortcuts">Close</button></div>
+  <div class="dlg-b">
+    <table class="keys-table"><caption>Available during a mission when single-key shortcuts are on.</caption>
+      <tbody>
+        <tr><td><kbd>E</kbd></td><td>End turn</td></tr>
+        <tr><td><kbd>A</kbd></td><td>Go to alert queue</td></tr>
+        <tr><td><kbd>R</kbd></td><td>Go to response actions</td></tr>
+        <tr><td><kbd>V</kbd></td><td>Go to environment</td></tr>
+        <tr><td><kbd>M</kbd></td><td>Go to attack path map</td></tr>
+        <tr><td><kbd>L</kbd></td><td>Go to event log</td></tr>
+        <tr><td><kbd>?</kbd></td><td>Show this list</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Close a dialog</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="dlg-f"><button type="button" class="btn" data-close-dlg>Got it</button></div>
+</dialog>
+
+<!-- CONFIRM -->
+<dialog id="dlg-confirm" aria-labelledby="cf-title" aria-describedby="cf-desc">
+  <div class="dlg-h"><h2 id="cf-title">Abandon this mission?</h2></div>
+  <div class="dlg-b"><p id="cf-desc" style="margin:0">Your progress in this scenario will be lost. You can replay it from the scenario list.</p></div>
+  <div class="dlg-f"><button type="button" class="btn ghost" data-close-dlg>Keep playing</button><button type="button" class="btn danger" id="cf-yes">Abandon mission</button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="sr-only" id="sr" aria-live="polite" aria-atomic="true"></div>
+<script>
+/* ================= DATA ================= */
+const ACTIONS={
+  isolate:{label:"Isolate asset",ap:2,target:"asset",dis:[4,12],persistent:true,group:"Containment",desc:"Cut the asset off the network. Strong containment, but disruptive on critical systems."},
+  reset:{label:"Reset credentials and revoke access",ap:1,target:"asset",dis:[1,3],persistent:false,group:"Eradication",desc:"Reset passwords, revoke sessions and tokens, and remove rogue sign-in methods."},
+  reimage:{label:"Reimage from known-good build",ap:3,target:"asset",dis:[5,10],persistent:false,group:"Eradication",desc:"Wipe and rebuild to remove persistence. Thorough but expensive."},
+  purge:{label:"Purge malicious email and mailbox rules",ap:1,target:"asset",dis:[1,1],persistent:false,group:"Eradication",desc:"Remove malicious messages, inbox rules, and forwarding from a mail asset."},
+  patch:{label:"Patch and harden",ap:2,target:"asset",dis:[2,5],persistent:true,group:"Containment",desc:"Close the weakness, lock down configuration, and tighten admin paths or procedures."},
+  block:{label:"Block indicators at firewall and proxy",ap:1,target:"global",dis:1,persistent:true,group:"Org-wide controls",desc:"Block known malicious domains, IP addresses, sender infrastructure, and unapproved tools."},
+  mfa:{label:"Enforce MFA and conditional access",ap:2,target:"global",dis:3,persistent:true,group:"Org-wide controls",desc:"Require strong authentication so a stolen password is not enough."},
+  dlp:{label:"Enforce DLP on external transfers",ap:1,target:"global",dis:2,persistent:true,group:"Org-wide controls",desc:"Stop sensitive data leaving through web uploads, personal email, and removable media."},
+  escalate:{label:"Activate IR team and notify leadership",ap:1,target:"global",dis:0,once:true,group:"Coordination",desc:"One time. Adds 1 AP to every later turn and starts proper communications."}
+};
+const SEV=["Low","Medium","High","Critical"];
+
+const PRESETS={
+  recruit:{label:"Recruit",apMod:1,turnMod:2,noiseMod:-1,impact:0.75,behavior:"opportunistic",visibility:"full",coach:true,mask:false,headStart:false,
+    desc:"Learn the flow. Extra time and action points, a fully visible attack map, coach hints on, and a slower attacker."},
+  analyst:{label:"Analyst",apMod:0,turnMod:0,noiseMod:0,impact:1,behavior:"methodical",visibility:"partial",coach:false,mask:false,headStart:false,
+    desc:"The intended experience. Standard pace, a partially revealed map, and an attacker that keeps pushing toward the objective."},
+  expert:{label:"Expert",apMod:0,turnMod:-1,noiseMod:1,impact:1.25,behavior:"adaptive",visibility:"hidden",coach:false,mask:true,headStart:true,
+    desc:"Real-world pressure. The attacker starts ahead, routes around your controls, sometimes moves twice, and real alerts can look less severe than they are."}
+};
+const BEHAVIORS={opportunistic:"Opportunistic: sometimes pauses, picks routes at random",methodical:"Methodical: moves every turn, favors deeper progress",adaptive:"Adaptive: avoids your controls, rushes the objective, can move twice"};
+const VISIBILITY={full:"Full: the whole attack graph is visible",partial:"Partial: confirmed stages and their next steps",hidden:"Hidden: only what you have confirmed"};
+const IMPACTS={"0.75":"Low business sensitivity","1":"Standard business sensitivity","1.25":"High business sensitivity","1.5":"Severe business sensitivity"};
+
+const NOISE=[
+ {title:"Antivirus quarantined adware on MKT-14",sev:"Low",where:"Workstation MKT-14",finding:"Benign. Bundled adware was blocked automatically."},
+ {title:"Failed VPN logins for a traveling sales rep",sev:"Medium",where:"VPN Gateway",finding:"Benign. The user mistyped a new password at an airport. Confirmed by phone."},
+ {title:"Port scan detected from 10.0.5.20",sev:"Medium",where:"Internal Network",finding:"Benign. A scheduled scan from the authorized vulnerability scanner."},
+ {title:"Large outbound transfer from BK-02 to cloud",sev:"Medium",where:"Backup Server BK-02",finding:"Benign. Nightly offsite backup replication."},
+ {title:"TLS certificate expiring on intranet portal",sev:"Low",where:"Intranet Portal",finding:"Benign. A hygiene task for the web team, not an attack."},
+ {title:"User reported a newsletter as phishing",sev:"Low",where:"Email Gateway",finding:"Benign. A legitimate vendor newsletter. Thank the user for reporting."},
+ {title:"PowerShell execution by IT admin on HR-03",sev:"High",where:"Workstation HR-03",finding:"Benign. An approved deployment script under a change ticket."},
+ {title:"Sign-in from new device for intern account",sev:"Low",where:"Identity Provider",finding:"Benign. A new laptop issued during onboarding."},
+ {title:"DNS query spike to CDN domains",sev:"Low",where:"DNS Resolver",finding:"Benign. An operating system update rollout."},
+ {title:"Admin login after hours on HR application",sev:"Medium",where:"HR Application",finding:"Benign. A planned maintenance window."},
+ {title:"Multiple account lockouts in Marketing",sev:"High",where:"Identity Provider",finding:"Benign. A password expiry policy took effect this morning."},
+ {title:"Unsigned driver loaded on LAB-02",sev:"Medium",where:"Test Lab LAB-02",finding:"Benign. Engineering test hardware in an isolated lab."}
+];
+
+const SCENARIOS=[
+{id:"s1",name:"Operation Night Shift",type:"Phishing to Ransomware",level:1,levelName:"Foundational",ap:4,turns:10,noise:1,
+ brief:"It is 11:40 PM on a Thursday. A finance employee just opened an overdue invoice attachment. Once inside, the attacker can go after the file server or take over the whole domain.",
+ assets:[
+  {id:"mail",name:"Email Gateway",kind:"Email"},
+  {id:"ws",name:"Workstation FIN-07",kind:"Endpoint"},
+  {id:"user",name:"Account: d.ellis (Finance)",kind:"Identity"},
+  {id:"fs",name:"File Server FS-01",kind:"Server",critical:true},
+  {id:"bk",name:"Backup Server BK-01",kind:"Server",critical:true},
+  {id:"dc",name:"Domain Controller DC-01",kind:"Server",critical:true}],
+ nodes:[
+  {id:"phish",start:true,name:"Phishing attachment delivered",tech:"Phishing: Spearphishing Attachment",tid:"T1566.001",asset:"mail",sev:"Medium",impact:1,next:["exec"],
+   alert:"Invoice-themed attachment delivered to 3 finance mailboxes",finding:"A macro-enabled document from a lookalike domain. One recipient opened it.",
+   counters:["purge","block"],lesson:"Pull the message from every mailbox and block the sender infrastructure so other users cannot reopen the door."},
+  {id:"exec",start:true,name:"Malicious macro executed",tech:"User Execution: Malicious File",tid:"T1204.002",asset:"ws",sev:"High",impact:2,next:["creds"],
+   alert:"Office application spawned a scripting process on FIN-07",finding:"The macro launched an encoded script that installed a remote access tool.",
+   counters:["isolate","reimage"],lesson:"Isolate an infected endpoint fast to cut remote control, then reimage it to remove persistence."},
+  {id:"creds",name:"Stolen credentials reused",tech:"Valid Accounts",tid:"T1078",asset:"user",sev:"High",impact:3,next:["lateral","dcsync"],
+   alert:"Account d.ellis signed in to several servers within minutes",finding:"Credentials harvested from FIN-07 are being tried against internal servers.",
+   counters:["reset","mfa"],lesson:"Reset compromised credentials and revoke sessions. MFA reduces the value of stolen passwords."},
+  {id:"lateral",name:"Lateral movement to file server",tech:"Remote Services: SMB/Windows Admin Shares",tid:"T1021.002",asset:"fs",sev:"High",impact:4,next:["backups"],route:"File server route",
+   alert:"Unusual admin share access and a new service on FS-01",finding:"Attacker tools were copied to FS-01 through an admin share. Encryption is being staged.",
+   counters:["isolate","patch"],lesson:"Segment high-value servers and restrict admin shares and remote service creation."},
+  {id:"dcsync",name:"Domain credentials dumped",tech:"OS Credential Dumping: DCSync",tid:"T1003.006",asset:"dc",sev:"Critical",impact:5,next:["gpo"],route:"Domain takeover route",
+   alert:"Replication request to DC-01 from a non-domain-controller host",finding:"The attacker is pulling every password hash in the domain by impersonating a domain controller.",
+   counters:["patch","isolate"],lesson:"Restrict replication rights and watch for DCSync. Domain admin credentials end the game for defenders."},
+  {id:"backups",name:"Backups destroyed",tech:"Inhibit System Recovery",tid:"T1490",asset:"bk",sev:"Critical",impact:6,next:["encrypt"],
+   alert:"Bulk deletion of backup jobs attempted on BK-01",finding:"Restore points are being deleted so recovery requires paying the ransom.",
+   counters:["isolate","patch"],lesson:"Protect backups with isolation, immutability, and separate credentials."},
+  {id:"encrypt",final:true,name:"File server encrypted",tech:"Data Encrypted for Impact",tid:"T1486",asset:"fs",sev:"Critical",impact:0,next:[],
+   alert:"Mass file encryption on FS-01",finding:"",counters:[],lesson:"Once encryption starts, response shifts to recovery. Every earlier stage was a chance to stop it."},
+  {id:"gpo",final:true,name:"Ransomware pushed domain-wide",tech:"Domain or Tenant Policy Modification: Group Policy Modification",tid:"T1484.001",asset:"dc",sev:"Critical",impact:0,next:[],
+   alert:"New Group Policy deploys an unknown executable to every computer",finding:"",counters:[],lesson:"Domain takeover lets one change hit every machine. Protecting identity infrastructure protects everything."}]},
+
+{id:"s2",name:"Wire Transfer Trap",type:"Business Email Compromise",level:2,levelName:"Intermediate",ap:3,turns:10,noise:1,
+ brief:"Monday morning, quarter close. Finance is processing vendor payments. A password spray succeeded against the CFO. The attacker can run the fraud through email or quietly change vendor bank details in the ERP.",
+ assets:[
+  {id:"idp",name:"Identity Provider (SSO)",kind:"Identity",critical:true},
+  {id:"cfo",name:"Account: m.hale (CFO)",kind:"Identity",critical:true},
+  {id:"mbx",name:"CFO Mailbox",kind:"Email"},
+  {id:"apx",name:"Accounts Payable Inbox",kind:"Email"},
+  {id:"vend",name:"Vendor Master Data (ERP)",kind:"Application",critical:true},
+  {id:"pay",name:"Payments System",kind:"Application",critical:true}],
+ nodes:[
+  {id:"spray",start:true,name:"Password spraying",tech:"Brute Force: Password Spraying",tid:"T1110.003",asset:"idp",sev:"Medium",impact:1,next:["ato"],
+   alert:"Spike in failed sign-ins across 140 accounts from one hosting provider",finding:"A slow password spray from rented infrastructure. The CFO account eventually succeeded.",
+   counters:["block","mfa"],lesson:"Block the source infrastructure and enforce MFA so a guessed password is not enough."},
+  {id:"ato",start:true,name:"CFO account taken over",tech:"Valid Accounts: Cloud Accounts",tid:"T1078.004",asset:"cfo",sev:"High",impact:2,next:["rules","oauth"],
+   alert:"CFO account signed in from a new country and a new device",finding:"The attacker has an active session in the CFO account.",
+   counters:["reset","mfa"],lesson:"Reset the password, revoke sessions and tokens, and confirm MFA registration was not tampered with."},
+  {id:"rules",name:"Inbox rules hide the fraud",tech:"Hide Artifacts: Email Hiding Rules",tid:"T1564.008",asset:"mbx",sev:"Medium",impact:3,next:["bec"],route:"Email fraud route",
+   alert:"New inbox rule moves messages containing 'invoice' or 'wire' to an obscure folder",finding:"Replies are being hidden so the CFO does not notice the fraud conversation.",
+   counters:["purge"],lesson:"Always check inbox rules and forwarding after an account takeover. A password reset does not remove them."},
+  {id:"oauth",name:"Malicious app granted access",tech:"Use Alternate Authentication Material: Application Access Token",tid:"T1550.001",asset:"idp",sev:"Medium",impact:3,next:["bankchg"],route:"ERP fraud route",
+   alert:"CFO consented to a new third-party app with mail and ERP permissions",finding:"An attacker-controlled app holds tokens that keep working even after a password reset.",
+   counters:["patch"],lesson:"Restrict user consent to apps and review app grants after any compromise. Tokens outlive passwords."},
+  {id:"bec",name:"Fraudulent payment request",tech:"Internal Spearphishing",tid:"T1534",asset:"apx",sev:"High",impact:4,next:["wire"],
+   alert:"CFO account sent an urgent vendor bank change request to Accounts Payable",finding:"The message tells AP to update a vendor bank account and pay today.",
+   counters:["purge"],lesson:"Pull the request and verify any bank change by phone using a known number, never one in the email."},
+  {id:"bankchg",name:"Vendor bank details altered",tech:"Data Manipulation: Stored Data Manipulation",tid:"T1565.001",asset:"vend",sev:"High",impact:5,next:["batch"],
+   alert:"Bank account changed on 4 vendor records outside the approval workflow",finding:"The attacker edited vendor records directly through the app's API access.",
+   counters:["reset","patch"],lesson:"Require dual approval for vendor bank changes and alert on edits outside the workflow."},
+  {id:"wire",final:true,name:"Fraudulent wire released",tech:"Financial Theft",tid:"T1657",asset:"pay",sev:"Critical",impact:0,next:[],
+   alert:"Wire of $480,000 released to a new beneficiary",finding:"",counters:[],lesson:"After the wire leaves, recovery depends on how fast the bank is contacted."},
+  {id:"batch",final:true,name:"Payment run rerouted",tech:"Financial Theft",tid:"T1657",asset:"pay",sev:"Critical",impact:0,next:[],
+   alert:"Scheduled vendor payment run paid to attacker-controlled accounts",finding:"",counters:[],lesson:"Quiet data changes can be more costly than a single wire. Monitor master data integrity."}]},
+
+{id:"s3",name:"Quiet Exit",type:"Insider Data Theft",level:2,levelName:"Intermediate",ap:3,turns:10,noise:2,
+ brief:"A senior engineer resigned yesterday and is joining a competitor. Data monitoring flags unusual activity. The data can leave through cloud upload, USB, or personal email. Protect intellectual property while keeping evidence intact.",
+ assets:[
+  {id:"user",name:"Account: j.pike (Departing engineer)",kind:"Identity"},
+  {id:"share",name:"Engineering File Share",kind:"Server",critical:true},
+  {id:"laptop",name:"Laptop ENG-22",kind:"Endpoint"},
+  {id:"proxy",name:"Web Proxy",kind:"Network"},
+  {id:"mailgw",name:"Email Gateway",kind:"Email"},
+  {id:"repo",name:"Source Code Repository",kind:"Application",critical:true}],
+ nodes:[
+  {id:"clone",start:true,name:"Bulk repository download",tech:"Data from Information Repositories: Code Repositories",tid:"T1213.003",asset:"user",sev:"Low",impact:1,next:["collect"],
+   alert:"Single user cloned 40 repositories in 15 minutes",finding:"j.pike is bulk downloading code from projects outside current assignments.",
+   counters:["reset"],lesson:"Remove access promptly for high-risk departures and coordinate with HR and Legal."},
+  {id:"collect",start:true,name:"Design documents collected",tech:"Data from Network Shared Drive",tid:"T1039",asset:"share",sev:"Medium",impact:2,next:["archive","mailout"],
+   alert:"Bulk read of product roadmaps on the Engineering File Share",finding:"The same user is copying design specifications and roadmaps.",
+   counters:["reset"],lesson:"Least privilege limits what one insider can collect. Review share permissions regularly."},
+  {id:"archive",name:"Data packaged on laptop",tech:"Archive Collected Data: Archive via Utility",tid:"T1560.001",asset:"laptop",sev:"Medium",impact:3,next:["upload","usb"],route:"Endpoint route",
+   alert:"Large password-protected archive created on ENG-22",finding:"Collected files are compressed and encrypted, ready to move.",
+   counters:["isolate"],lesson:"Isolating the endpoint blocks network transfer and preserves evidence. Coordinate forensics before any wipe."},
+  {id:"mailout",name:"Files emailed to personal address",tech:"Exfiltration Over Alternative Protocol",tid:"T1048",asset:"mailgw",sev:"Medium",impact:4,next:["lost"],route:"Email route",
+   alert:"Several large attachments sent to a personal webmail address",finding:"Roadmap files are leaving in small batches to avoid size limits.",
+   counters:["dlp","purge"],lesson:"DLP on outbound mail catches what users send to themselves."},
+  {id:"upload",name:"Upload to personal cloud",tech:"Exfiltration Over Web Service: Exfiltration to Cloud Storage",tid:"T1567.002",asset:"proxy",sev:"High",impact:5,next:["lost"],
+   alert:"6 GB upload to a personal cloud storage service",finding:"The archive is uploading to an account outside company control.",
+   counters:["dlp","block"],lesson:"DLP and web filtering stop data leaving through unsanctioned services."},
+  {id:"usb",name:"Copied to USB drive",tech:"Exfiltration Over Physical Medium: Exfiltration over USB",tid:"T1052.001",asset:"laptop",sev:"High",impact:5,next:["lost"],
+   alert:"Unregistered USB storage device mounted on ENG-22",finding:"The archive is being copied to removable media. Network isolation does not stop this.",
+   counters:["dlp"],lesson:"Removable media controls are separate from network controls. Isolation alone does not stop a USB copy."},
+  {id:"lost",final:true,name:"Intellectual property lost",tech:"Exfiltration",tid:"TA0010",asset:"repo",sev:"Critical",impact:0,next:[],
+   alert:"Company source code and roadmaps confirmed outside the organization",finding:"",counters:[],lesson:"Insider cases are won early. Watch for behavior changes around resignations."}]},
+
+{id:"s4",name:"Poisoned Update",type:"Supply Chain Compromise",level:3,levelName:"Advanced",ap:3,turns:10,noise:2,
+ brief:"A trusted IT monitoring vendor pushed an update overnight. It installed cleanly on MON-01, but something is off. From the domain, the attacker can steal customer data or lock in permanent control.",
+ assets:[
+  {id:"mon",name:"Monitoring Server MON-01",kind:"Server",critical:true},
+  {id:"fw",name:"Perimeter Firewall",kind:"Network"},
+  {id:"svc",name:"Account: svc-monitor",kind:"Identity"},
+  {id:"dc",name:"Domain Controller DC-01",kind:"Server",critical:true},
+  {id:"db",name:"Customer Database DB-01",kind:"Server",critical:true}],
+ nodes:[
+  {id:"implant",start:true,name:"Trojanized vendor update",tech:"Supply Chain Compromise: Compromise Software Supply Chain",tid:"T1195.002",asset:"mon",sev:"Low",impact:1,next:["c2"],
+   alert:"Vendor update on MON-01 does not match the published release signature",finding:"The trusted update contains an implanted backdoor.",
+   counters:["isolate","reimage"],lesson:"Validate software integrity and monitor trusted tools. An implant inherits the trust you gave the vendor."},
+  {id:"c2",start:true,name:"Command and control",tech:"Application Layer Protocol: Web Protocols",tid:"T1071.001",asset:"fw",sev:"Medium",impact:2,next:["svc"],
+   alert:"Regular HTTPS beaconing from MON-01 to a newly registered domain",finding:"The backdoor checks in every 60 seconds for instructions.",
+   counters:["block"],lesson:"Blocking command and control cuts the remote link. New domains with regular timing are a classic signal."},
+  {id:"svc",name:"Service account abused",tech:"Valid Accounts: Domain Accounts",tid:"T1078.002",asset:"svc",sev:"High",impact:3,next:["dc","stage"],
+   alert:"Service account svc-monitor used for interactive logon",finding:"Over-privileged service account credentials were harvested from MON-01.",
+   counters:["reset"],lesson:"Service accounts need least privilege and no interactive logon. Rotate secrets after any compromise."},
+  {id:"dc",name:"Domain controller reached",tech:"Remote Services",tid:"T1021",asset:"dc",sev:"Critical",impact:4,next:["golden","stage"],route:"Domain route",
+   alert:"New remote service created on DC-01 by svc-monitor",finding:"The attacker is establishing control over the domain.",
+   counters:["isolate","patch"],lesson:"Tier your admin model so monitoring tools cannot administer domain controllers."},
+  {id:"stage",name:"Customer data staged",tech:"Data Staged",tid:"T1074",asset:"db",sev:"Critical",impact:6,next:["exfil"],route:"Data theft route",
+   alert:"Abnormal query volume and outbound transfer from DB-01",finding:"Customer records are being pulled and prepared for transfer.",
+   counters:["isolate","patch"],lesson:"Monitor data stores for abnormal volume and restrict which systems can reach them."},
+  {id:"golden",final:true,name:"Domain dominance",tech:"Steal or Forge Kerberos Tickets: Golden Ticket",tid:"T1558.001",asset:"dc",sev:"Critical",impact:0,next:[],
+   alert:"Forged Kerberos tickets in use with a 10-year lifetime",finding:"",counters:[],lesson:"A golden ticket means rebuilding trust in the entire domain."},
+  {id:"exfil",final:true,name:"Customer data stolen",tech:"Exfiltration Over C2 Channel",tid:"T1041",asset:"db",sev:"Critical",impact:0,next:[],
+   alert:"Customer records confirmed exfiltrated",finding:"",counters:[],lesson:"A breach now triggers legal notification duties. Earlier containment would have avoided it."}]},
+
+{id:"s5",name:"Help Desk Hijack",type:"Social Engineering to Cloud Extortion",level:4,levelName:"Expert",ap:3,turns:9,noise:3,
+ brief:"Friday, 4:55 PM. A caller posing as an IT administrator convinced the service desk to reset his MFA. The crew behind this hides in trusted tools and can extort through stolen cloud data or encrypted virtual machines. You start behind.",
+ assets:[
+  {id:"desk",name:"IT Service Desk",kind:"Process"},
+  {id:"adm",name:"Account: k.brandt (IT Admin)",kind:"Identity",critical:true},
+  {id:"idp",name:"Cloud Identity Tenant",kind:"Identity",critical:true},
+  {id:"jump",name:"Admin Jump Server JMP-01",kind:"Server"},
+  {id:"cloud",name:"Cloud File Storage",kind:"Application",critical:true},
+  {id:"virt",name:"Virtualization Cluster VC-01",kind:"Server",critical:true}],
+ noisePool:[
+  {title:"Service desk reset MFA for a user in Sales",sev:"Medium",where:"IT Service Desk",finding:"Benign. The caller was verified by a manager callback. The ticket matches policy."},
+  {title:"IT admin signed in from a new location",sev:"High",where:"Cloud Identity Tenant",finding:"Benign. A different admin on approved travel, using a managed device."},
+  {title:"Remote support tool session on HR-11",sev:"Medium",where:"Workstation HR-11",finding:"Benign. The approved remote support vendor, with a ticket and a recorded session."},
+  {title:"Snapshot deletion on VC-02 test cluster",sev:"High",where:"Virtualization Cluster VC-02",finding:"Benign. Scheduled cleanup of expired lab snapshots."}],
+ nodes:[
+  {id:"vish",start:true,name:"Help desk voice phishing",tech:"Phishing for Information: Spearphishing Voice",tid:"T1598.004",asset:"desk",sev:"Low",impact:1,next:["mfareg"],
+   alert:"After-hours MFA reset for an IT admin approved without manager callback",finding:"A caller impersonated k.brandt using details found on social media.",
+   counters:["patch"],lesson:"Harden help desk verification for privileged resets. Resetting the account alone leaves this door open."},
+  {id:"mfareg",start:true,name:"Attacker MFA device registered",tech:"Modify Authentication Process: Multi-Factor Authentication",tid:"T1556.006",asset:"adm",sev:"Medium",impact:2,next:["fed","rmm"],
+   alert:"New authenticator app registered on k.brandt from an unmanaged device",finding:"The attacker controls MFA for an admin account. Enforcing MFA will not help because the attacker owns the factor.",
+   counters:["reset"],lesson:"Revoke sessions, remove rogue MFA methods, and re-verify the real user."},
+  {id:"fed",start:true,name:"Rogue identity federation",tech:"Domain or Tenant Policy Modification: Trust Modification",tid:"T1484.002",asset:"idp",sev:"Medium",impact:3,next:["harvest"],route:"Cloud route",
+   alert:"New federated domain trust added to the cloud identity tenant",finding:"The attacker can mint sign-ins for any user, even after passwords are reset.",
+   counters:["patch"],lesson:"Lock down tenant trust settings. A password reset does nothing against a rogue federation trust."},
+  {id:"rmm",name:"Remote access tool deployed",tech:"Remote Access Software",tid:"T1219",asset:"jump",sev:"High",impact:3,next:["snap"],route:"Infrastructure route",
+   alert:"Unapproved remote management tool installed on JMP-01",finding:"A legitimate commercial tool gives the attacker hands-on access that blends in with IT traffic.",
+   counters:["isolate","block"],lesson:"Allowlist approved remote tools and block the rest."},
+  {id:"harvest",name:"Cloud data harvested",tech:"Data from Cloud Storage",tid:"T1530",asset:"cloud",sev:"High",impact:5,next:["leak"],
+   alert:"Admin account bulk downloaded 90,000 files from legal and finance libraries",finding:"Sensitive contracts and financials are being pulled for extortion.",
+   counters:["dlp","patch"],lesson:"Apply DLP and restrict admin access to content. Extortion crews steal data first."},
+  {id:"snap",name:"Snapshots and backups destroyed",tech:"Inhibit System Recovery",tid:"T1490",asset:"virt",sev:"Critical",impact:6,next:["encrypt"],
+   alert:"Mass deletion of VM snapshots and backup jobs on VC-01",finding:"Recovery options are being wiped before encryption.",
+   counters:["isolate","patch"],lesson:"Separate hypervisor and backup admin credentials from the main identity system."},
+  {id:"leak",final:true,name:"Data leak extortion",tech:"Financial Theft",tid:"T1657",asset:"cloud",sev:"Critical",impact:0,next:[],
+   alert:"Leak site post lists the company with sample contracts",finding:"",counters:[],lesson:"Stolen data cannot be un-stolen. Breaking the identity chain early was the key."},
+  {id:"encrypt",final:true,name:"Virtual machines encrypted",tech:"Data Encrypted for Impact",tid:"T1486",asset:"virt",sev:"Critical",impact:0,next:[],
+   alert:"Virtual machines across VC-01 encrypted",finding:"",counters:[],lesson:"Hypervisor ransomware takes down many systems at once."}]}
+];
+
+const TUTORIAL_SC={id:"tut",name:"Training: First Response",type:"Guided tutorial",level:1,levelName:"Tutorial",ap:4,turns:10,noise:1,
+ brief:"A phishing email just landed. Follow the coach to learn how to triage, read the attack path, and contain the threat.",
+ assets:[
+  {id:"mail",name:"Email Gateway",kind:"Email"},
+  {id:"ws",name:"Workstation FIN-07",kind:"Endpoint"},
+  {id:"user",name:"Account: d.ellis (Finance)",kind:"Identity"},
+  {id:"fs",name:"File Server FS-01",kind:"Server",critical:true}],
+ noisePool:[],
+ nodes:[
+  {id:"t1",start:true,name:"Phishing attachment delivered",tech:"Phishing: Spearphishing Attachment",tid:"T1566.001",asset:"mail",sev:"Medium",impact:1,next:["t2"],
+   alert:"Invoice-themed attachment delivered to 3 finance mailboxes",finding:"A macro-enabled document from a lookalike domain. One recipient opened it.",
+   counters:["purge","block"],lesson:"Pull the message from every mailbox and block the sender."},
+  {id:"t2",name:"Malicious macro executed",tech:"User Execution: Malicious File",tid:"T1204.002",asset:"ws",sev:"High",impact:2,next:["t3","t4"],
+   alert:"Office application spawned a scripting process on FIN-07",finding:"The macro installed a remote access tool on FIN-07.",
+   counters:["isolate","reimage"],lesson:"Isolate infected endpoints quickly."},
+  {id:"t3",name:"Stolen credentials reused",tech:"Valid Accounts",tid:"T1078",asset:"user",sev:"High",impact:3,next:["t5"],route:"Identity route",
+   alert:"Account d.ellis signed in to several servers within minutes",finding:"Harvested credentials are being reused.",
+   counters:["reset","mfa"],lesson:"Reset credentials and enforce MFA."},
+  {id:"t4",name:"File share discovery",tech:"Network Share Discovery",tid:"T1135",asset:"fs",sev:"Medium",impact:3,next:["t5"],route:"Network route",
+   alert:"FIN-07 enumerated every file share on the network",finding:"The attacker is mapping where valuable data lives.",
+   counters:["isolate","patch"],lesson:"Segment networks so one endpoint cannot see everything."},
+  {id:"t5",final:true,name:"Files encrypted",tech:"Data Encrypted for Impact",tid:"T1486",asset:"fs",sev:"Critical",impact:0,next:[],
+   alert:"Mass file encryption on FS-01",finding:"",counters:[],lesson:"Stop the chain before this point."}]
+};
+</script>
+<script>
+(function(){
+"use strict";
+const $=(s,r)=> (r||document).querySelector(s);
+const $$=(s,r)=> Array.from((r||document).querySelectorAll(s));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function weighted(a,w){const ws=a.map(w),t=ws.reduce((x,y)=>x+y,0);let r=Math.random()*t;for(let i=0;i<a.length;i++){r-=ws[i];if(r<=0)return a[i];}return a[a.length-1];}
+
+/* ---------- Preferences ---------- */
+const store={get(k,d){try{const v=localStorage.getItem("breachpoint:"+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem("breachpoint:"+k,JSON.stringify(v));}catch(e){}}};
+const prefs=Object.assign({theme:"system",contrast:false,text:"md",motion:false,keys:true,announce:true},store.get("prefs",{}));
+const mqDark=window.matchMedia("(prefers-color-scheme: dark)"), mqMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+let S=null, setup=null, lastSetup=null, alertSeq=0, selectedAsset="";
+function applyPrefs(){
+  const r=document.documentElement;
+  r.dataset.theme=(prefs.theme==="dark"||(prefs.theme==="system"&&mqDark.matches))?"dark":"light";
+  r.dataset.contrast=prefs.contrast?"high":"normal";
+  r.dataset.text=prefs.text;
+  r.dataset.motion=(prefs.motion||mqMotion.matches)?"reduce":"full";
+  store.set("prefs",prefs);
+  if(S&&!S.over)requestAnimationFrame(drawLinks);
+}
+const reduced=()=>document.documentElement.dataset.motion==="reduce";
+[mqDark,mqMotion].forEach(m=>m.addEventListener&&m.addEventListener("change",applyPrefs));
+
+/* ---------- Utilities ---------- */
+function announce(msg){const el=$("#sr");el.textContent="";setTimeout(()=>{el.textContent=msg;},60);}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(toast._h);toast._h=setTimeout(()=>{t.hidden=true;},3200);}
+function show(id,focusSel){
+  $$(".screen").forEach(s=>{s.hidden=s.id!=="scr-"+id;});
+  window.scrollTo({top:0,behavior:reduced()?"auto":"smooth"});
+  const f=$(focusSel||("#scr-"+id+" h1"));
+  if(f){f.setAttribute("tabindex","-1");f.focus({preventScroll:true});}
+}
+const nodeDef=id=>S.sc.nodes.find(n=>n.id===id);
+const assetDef=id=>S.sc.assets.find(a=>a.id===id);
+const assetName=id=>{const a=assetDef(id);return a?a.name:id;};
+const parentsOf=(sc,id)=>sc.nodes.filter(n=>(n.next||[]).includes(id));
+
+function computeDepth(sc){
+  if(sc._depth)return sc._depth;
+  const memo={};
+  const d=id=>{if(id in memo)return memo[id];memo[id]=0;const ps=parentsOf(sc,id);memo[id]=ps.length?Math.max(...ps.map(p=>d(p.id)))+1:0;return memo[id];};
+  sc.nodes.forEach(n=>d(n.id));
+  const max=Math.max(...sc.nodes.filter(n=>!n.final).map(n=>memo[n.id]))+1;
+  sc.nodes.forEach(n=>{if(n.final)memo[n.id]=max;});
+  sc._depth=memo;return memo;
+}
+const depthOf=id=>computeDepth(S.sc)[id];
+
+/* ---------- Config ---------- */
+function presetCfg(sc,key){
+  const p=PRESETS[key];
+  return {preset:key,label:p.label,ap:clamp(sc.ap+p.apMod,2,6),turns:clamp(sc.turns+p.turnMod,5,15),noise:clamp(sc.noise+p.noiseMod,0,4),
+    behavior:p.behavior,visibility:p.visibility,coach:p.coach,mask:p.mask,headStart:p.headStart,impact:p.impact};
+}
+function scoreMult(sc,c){
+  let m=1+(sc.ap-c.ap)*0.06+(sc.turns-c.turns)*0.015+(c.noise-sc.noise)*0.03+(c.impact-1)*0.2
+    +({opportunistic:-0.06,methodical:0,adaptive:0.08}[c.behavior])+({full:-0.04,partial:0,hidden:0.04}[c.visibility])
+    +(c.coach?-0.03:0)+(c.mask?0.04:0)+(c.headStart?0.04:0);
+  return Math.round(clamp(m,0.5,2)*100)/100;
+}
+
+/* ---------- Home ---------- */
+function renderHome(){
+  $("#sc-list").innerHTML=SCENARIOS.map(s=>{
+    const finals=s.nodes.filter(n=>n.final).length, starts=s.nodes.filter(n=>n.start).length;
+    return `<li class="card sc-card">
+      <div class="tags"><span class="tag lvl-${s.level}">${esc(s.levelName)}</span><span class="tag">${esc(s.type)}</span></div>
+      <h3 style="font-size:1.12rem">${esc(s.name)}</h3>
+      <p>${esc(s.brief)}</p>
+      <div class="sc-meta"><span><b>${s.nodes.length-finals}</b> stages</span><span><b>${finals}</b> objective${finals===1?"":"s"}</span><span><b>${starts}</b> starting foothold${starts===1?"":"s"}</span></div>
+      <button type="button" class="btn" data-setup="${s.id}" aria-label="Select ${esc(s.name)}">Select mission</button>
+    </li>`;}).join("");
+}
+
+/* ---------- Setup ---------- */
+function openSetup(scId,keepCfg){
+  const sc=SCENARIOS.find(s=>s.id===scId);
+  setup={sc,cfg:keepCfg?Object.assign({},keepCfg):presetCfg(sc,"analyst")};
+  $("#setup-type").textContent=sc.type+" | "+sc.levelName;
+  $("#setup-title").textContent=sc.name;
+  $("#setup-brief").textContent=sc.brief;
+  const finals=sc.nodes.filter(n=>n.final);
+  $("#setup-tags").innerHTML=`<span class="tag lvl-${sc.level}">${esc(sc.levelName)}</span><span class="tag">${sc.nodes.length-finals.length} attack stages</span><span class="tag">${finals.length} possible objective${finals.length===1?"":"s"}</span><span class="tag">${sc.nodes.filter(n=>n.start).length} starting footholds</span>`;
+  $("#setup-assets").innerHTML=sc.assets.map(a=>`<li><span>${esc(a.name)}</span><span class="muted">${esc(a.kind)}${a.critical?' <span class="crit-flag">CRITICAL</span>':""}</span></li>`).join("");
+  $("#setup-objs").innerHTML=finals.map(f=>`<li><span>${esc(f.name)}</span><span class="mitre">${esc(f.tid)}</span></li>`).join("");
+  $("#diffs").innerHTML=Object.keys(PRESETS).map(k=>{const c=presetCfg(sc,k);return `<label class="diff"><input type="radio" name="diff" value="${k}"><span class="diff-body"><span class="diff-name">${PRESETS[k].label}</span><span class="diff-mult">Score x${scoreMult(sc,c).toFixed(2)}</span><span class="diff-desc">${esc(PRESETS[k].desc)}</span></span></label>`;}).join("");
+  const opt=(o,v)=>Object.keys(o).map(k=>`<option value="${k}" ${String(v)===k?"selected":""}>${esc(o[k])}</option>`).join("");
+  const rng=(a,b,v)=>{let h="";for(let i=a;i<=b;i++)h+=`<option value="${i}" ${v===i?"selected":""}>${i}</option>`;return h;};
+  const c=setup.cfg;
+  $("#custom-grid").innerHTML=`
+    <div class="fld"><label for="cf-ap">Action points per turn</label><select id="cf-ap" data-cf="ap">${rng(2,6,c.ap)}</select></div>
+    <div class="fld"><label for="cf-turns">Turn limit</label><select id="cf-turns" data-cf="turns">${rng(5,15,c.turns)}</select></div>
+    <div class="fld"><label for="cf-noise">False alerts per turn</label><select id="cf-noise" data-cf="noise">${rng(0,4,c.noise)}</select></div>
+    <div class="fld"><label for="cf-impact">Business sensitivity</label><select id="cf-impact" data-cf="impact">${opt(IMPACTS,c.impact)}</select><div class="help">Scales how fast impact builds.</div></div>
+    <div class="fld" style="grid-column:1 / -1"><label for="cf-beh">Attacker behavior</label><select id="cf-beh" data-cf="behavior">${opt(BEHAVIORS,c.behavior)}</select></div>
+    <div class="fld" style="grid-column:1 / -1"><label for="cf-vis">Attack map visibility</label><select id="cf-vis" data-cf="visibility">${opt(VISIBILITY,c.visibility)}</select></div>
+    <label class="check"><input type="checkbox" id="cf-coach" data-cf="coach" ${c.coach?"checked":""}><span>Coach hints after investigation</span></label>
+    <label class="check"><input type="checkbox" id="cf-mask" data-cf="mask" ${c.mask?"checked":""}><span>Mask true severity until investigated</span></label>
+    <label class="check" style="grid-column:1 / -1"><input type="checkbox" id="cf-head" data-cf="headStart" ${c.headStart?"checked":""}><span>Attacker head start (one extra stage before your shift)</span></label>`;
+  syncSetup();
+  show("setup");
+}
+function syncSetup(){
+  const sc=setup.sc,c=setup.cfg;
+  $$('#diffs input').forEach(i=>{i.checked=(c.preset===i.value);});
+  const sm=scoreMult(sc,c);
+  $("#cfg-summary").innerHTML=`<b>${esc(c.label)}${c.preset==="custom"?" (custom settings)":""}</b>: ${c.ap} AP per turn, ${c.turns} turns, ${c.noise} false alert${c.noise===1?"":"s"} per turn, ${esc(BEHAVIORS[c.behavior].split(":")[0].toLowerCase())} attacker, ${esc(c.visibility)} map${c.coach?", coach hints on":""}${c.mask?", masked severity":""}${c.headStart?", attacker head start":""}. Score multiplier <b>x${sm.toFixed(2)}</b>.`;
+}
+function setControls(){
+  const c=setup.cfg;
+  const m={ap:"#cf-ap",turns:"#cf-turns",noise:"#cf-noise",impact:"#cf-impact",behavior:"#cf-beh",visibility:"#cf-vis"};
+  Object.keys(m).forEach(k=>{$(m[k]).value=String(c[k]);});
+  $("#cf-coach").checked=c.coach;$("#cf-mask").checked=c.mask;$("#cf-head").checked=c.headStart;
+}
+
+/* ---------- Game start ---------- */
+function startGame(sc,cfg,opts){
+  opts=opts||{};
+  lastSetup={scId:sc.id,cfg:Object.assign({},cfg)};
+  S={sc,cfg:Object.assign({},cfg),turn:1,ap:cfg.ap,impact:0,ns:{},alerts:[],log:[],path:[],
+     applied:new Set(),isolated:new Set(),escalated:false,over:false,result:null,noiseUsed:new Set(),tutorial:!!opts.tutorial,
+     sm:opts.tutorial?1:scoreMult(sc,cfg),
+     stats:{actions:0,wasted:0,informed:0,preventive:0,prevented:0,dismissedTP:0,fpInvestigated:0,tpFound:0,recompromised:0,disruption:0,doubleMoves:0}};
+  alertSeq=0;
+  sc.nodes.forEach(n=>{S.ns[n.id]={status:"unreached",revealed:false,by:null,reached:null,fixed:null,re:0};});
+  addLog("sys","Shift started. "+sc.brief);
+  sc.nodes.filter(n=>n.start).forEach(n=>reach(n.id,false,true));
+  if(cfg.headStart){
+    const before=S.path.length;
+    if(attackerStep(true)){
+      const last=S.path[S.path.length-1];
+      if(S.path.length>before&&last.ev==="reached")S.ns[last.id].reached=0;
+      addLog("bad","Head start: the attacker progressed before your shift began.");
+    }
+  }
+  addNoise();
+  selectedAsset=sc.assets[0].id;
+  render();
+  show("game","#g-name");
+  announce(`${sc.name} started. ${S.alerts.length} alerts in the queue. You have ${S.ap} action points.`);
+}
+
+/* ---------- Engine ---------- */
+function addLog(kind,msg){S.log.unshift({turn:S.turn,kind,msg});}
+function reach(id,renewed,silent){
+  const n=nodeDef(id),st=S.ns[id];
+  st.status="active";st.revealed=false;st.reached=silent?0:S.turn;st.by=null;
+  S.path.push({turn:S.turn,id,ev:renewed?"recompromised":"reached"});
+  const idx=SEV.indexOf(n.sev);
+  S.alerts.unshift({id:++alertSeq,title:(renewed?"Renewed activity: ":"")+n.alert,sev:n.sev,sevShown:S.cfg.mask?SEV[Math.max(0,idx-1)]:n.sev,
+    where:assetName(n.asset),asset:n.asset,tp:true,nodeId:id,finding:n.finding,investigated:false,closed:false,resolved:false,turn:S.turn});
+  addLog(renewed?"bad":"warn",(renewed?"Re-compromise: ":"New alert: ")+n.alert+" ("+assetName(n.asset)+").");
+}
+function addNoise(){
+  const pool=NOISE.concat(S.sc.noisePool||[]);
+  for(let i=0;i<S.cfg.noise;i++){
+    if(S.noiseUsed.size>=pool.length)S.noiseUsed.clear();
+    let k;do{k=Math.floor(Math.random()*pool.length);}while(S.noiseUsed.has(k));
+    S.noiseUsed.add(k);const z=pool[k];
+    S.alerts.unshift({id:++alertSeq,title:z.title,sev:z.sev,sevShown:z.sev,where:z.where,tp:false,finding:z.finding,investigated:false,closed:false,turn:S.turn});
+  }
+}
+function isPrevented(n){
+  return (n.counters||[]).some(c=>{const A=ACTIONS[c];if(!A||!A.persistent)return false;return A.target==="global"?S.applied.has(c):S.applied.has(c+":"+n.asset);});
+}
+function activeNodes(){return S.sc.nodes.filter(n=>S.ns[n.id].status==="active");}
+function candidates(ignoreDwell){
+  const out=new Map();
+  activeNodes().forEach(n=>(n.next||[]).forEach(cid=>{
+    const c=S.ns[cid],age=S.turn-S.ns[n.id].reached;
+    if(!ignoreDwell&&age<(nodeDef(cid).final?2:1))return;
+    if(c.status==="unreached")out.set(cid,"forward");
+    else if(c.status==="remediated"&&c.by&&ACTIONS[c.by]&&!ACTIONS[c.by].persistent&&!out.has(cid))out.set(cid,"re");
+  }));
+  return Array.from(out,([id,kind])=>({id,kind,def:nodeDef(id)}));
+}
+function attackerStep(head){
+  let c=head?candidates(true).filter(x=>!x.def.final&&x.kind==="forward"&&!isPrevented(x.def)):candidates(false);
+  if(!c.length){
+    if(!head)addLog("info",candidates(true).length?"The attacker is consolidating its position. Expect a move soon.":"The attacker found no new path from its current footholds this hour.");
+    return false;}
+  const fin=c.filter(x=>x.def.final);
+  if(fin.length){execute(pick(fin).id);return true;}
+  const open=c.filter(x=>!isPrevented(x.def));
+  const b=S.cfg.behavior;
+  let pool=(b==="adaptive"&&open.length)?open:c, choice;
+  if(b==="opportunistic")choice=pick(pool);
+  else if(b==="adaptive"){const m=Math.max(...pool.map(x=>depthOf(x.id)));choice=pick(pool.filter(x=>depthOf(x.id)===m));}
+  else choice=weighted(pool,x=>1+depthOf(x.id)+(x.kind==="re"?1:0));
+  if(isPrevented(choice.def)){
+    const st=S.ns[choice.id];st.status="prevented";st.fixed=S.turn;S.stats.prevented++;
+    S.path.push({turn:S.turn,id:choice.id,ev:"prevented"});
+    addLog("good","Blocked: the attacker attempted "+choice.def.name.toLowerCase()+" ("+choice.def.tid+") on "+assetName(choice.def.asset)+", but a control you put in place stopped it.");
+    return true;
+  }
+  if(choice.kind==="re"){S.stats.recompromised++;S.ns[choice.id].re++;reach(choice.id,true);
+    addLog("bad","The attacker used an earlier foothold to regain "+assetName(choice.def.asset)+". Fix the root cause, not only the symptom.");}
+  else reach(choice.id,false);
+  return true;
+}
+function attackerTurn(){
+  const b=S.cfg.behavior;
+  if(b==="opportunistic"&&Math.random()<0.25){addLog("info","No new attacker activity was detected this hour.");return;}
+  const moved=attackerStep(false);
+  if(!S.over&&moved&&b==="adaptive"&&Math.random()<0.35){S.stats.doubleMoves++;addLog("warn","The attacker is moving fast. A second action was detected this hour.");attackerStep(false);}
+}
+function execute(id){
+  const n=nodeDef(id);S.ns[id].status="executed";S.ns[id].reached=S.turn;
+  S.path.push({turn:S.turn,id,ev:"executed"});
+  addLog("bad","Objective reached: "+n.alert+".");
+  endGame("breach",id);
+}
+function remediate(id,act){
+  const st=S.ns[id],n=nodeDef(id);
+  st.status="remediated";st.by=act;st.fixed=S.turn;
+  if(st.revealed)S.stats.informed++;
+  S.path.push({turn:S.turn,id,ev:"remediated",by:act});
+  S.alerts.forEach(a=>{if(a.tp&&a.nodeId===id)a.resolved=true;});
+  addLog("good","Contained: "+n.name+" ("+n.tid+") on "+assetName(n.asset)+" using "+ACTIONS[act].label.toLowerCase()+".");
+}
+function checkWin(){
+  if(S.over)return true;
+  if(!activeNodes().length){endGame("win");return true;}
+  return false;
+}
+
+/* ---------- Player actions ---------- */
+function investigate(id){
+  if(!S||S.over)return;const a=S.alerts.find(x=>x.id===id);if(!a||a.investigated)return;
+  if(S.ap<1){toast("Not enough action points. End the turn to recover.");return;}
+  S.ap--;S.stats.actions++;a.investigated=true;
+  if(a.tp){
+    S.stats.tpFound++;const n=nodeDef(a.nodeId);S.ns[a.nodeId].revealed=true;
+    addLog("bad","Confirmed true positive: "+n.name+" ("+n.tid+") on "+assetName(n.asset)+". "+n.finding);
+    announce("True positive confirmed. "+n.name+" on "+assetName(n.asset)+".");
+  }else{
+    S.stats.fpInvestigated++;addLog("good","False positive cleared: "+a.title+". "+a.finding);
+    announce("False positive. "+a.finding);
+  }
+  render({focus:"alert:"+id});
+}
+function dismiss(id){
+  if(!S||S.over)return;const a=S.alerts.find(x=>x.id===id);if(!a)return;
+  if(!a.investigated&&a.tp&&S.ns[a.nodeId].status==="active")S.stats.dismissedTP++;
+  if(!a.investigated)addLog("info","Alert dismissed without investigation: "+a.title+".");
+  a.closed=true;
+  const open=S.alerts.filter(x=>!x.closed);
+  announce("Alert closed. "+open.length+" open alerts remain.");
+  render({focus:open.length?"alert:"+open[0].id:"h-alerts"});
+}
+function doAction(act){
+  if(!S||S.over)return;const A=ACTIONS[act];
+  if(A.once&&S.escalated){toast("The IR team is already activated.");return;}
+  let asset=null;
+  if(A.target==="asset"){asset=selectedAsset;if(!asset){toast("Select a target asset first.");return;}}
+  const key=A.target==="global"?act:act+":"+asset;
+  if(A.persistent&&S.applied.has(key)){toast("That control is already in place"+(asset?" on "+assetName(asset):"")+".");return;}
+  if(S.ap<A.ap){toast("Not enough action points. "+A.label+" costs "+A.ap+" AP.");return;}
+  S.ap-=A.ap;S.stats.actions++;
+  const crit=asset?!!assetDef(asset).critical:false;
+  const dis=Math.round((A.target==="asset"?(crit?A.dis[1]:A.dis[0]):A.dis)*S.cfg.impact);
+  S.impact+=dis;S.stats.disruption+=dis;
+  if(act==="escalate"){S.escalated=true;addLog("good","IR team activated and leadership notified. You gain 1 extra AP from next turn.");announce("IR team activated.");return afterAction();}
+  if(A.persistent)S.applied.add(key);
+  if(act==="isolate")S.isolated.add(asset);
+  const where=asset?" on "+assetName(asset):" across the organization";
+  const hits=S.sc.nodes.filter(n=>S.ns[n.id].status==="active"&&!n.final&&n.counters.includes(act)&&(A.target==="global"||n.asset===asset));
+  hits.forEach(n=>remediate(n.id,act));
+  if(!hits.length){
+    if(A.persistent){S.stats.preventive++;addLog("info",A.label+where+". No active threat matched, but the control stays in place and may block a future step. Disruption +"+dis+".");}
+    else{S.stats.wasted++;addLog("warn",A.label+where+" had no effect on attacker activity. Disruption +"+dis+".");}
+  }
+  announce(hits.length?("Contained "+hits.map(h=>h.name).join(" and ")+"."):(A.persistent?"Control applied. No active threat matched.":"No effect on attacker activity."));
+  afterAction();
+}
+function afterAction(){
+  if(S.impact>=100){S.impact=100;return endGame("outage");}
+  if(checkWin())return;
+  render({keep:true});
+}
+function endTurn(){
+  if(!S||S.over)return;
+  const before=S.log.length;
+  const accr=Math.round(activeNodes().reduce((s,n)=>s+n.impact,0)*S.cfg.impact);
+  if(accr>0){S.impact+=accr;addLog("bad","Active compromises raised business impact by "+accr+".");}
+  if(S.impact>=100){S.impact=100;return endGame("outage");}
+  attackerTurn();
+  if(S.over)return;
+  if(checkWin())return;
+  if(S.turn>=S.cfg.turns)return endGame("timeout");
+  S.turn++;S.ap=S.cfg.ap+(S.escalated?1:0);
+  addNoise();
+  addLog("sys","Turn "+S.turn+" of "+S.cfg.turns+" begins. You have "+S.ap+" AP.");
+  render({keep:true});
+  if(prefs.announce){
+    const news=S.log.slice(0,S.log.length-before).filter(l=>l.kind!=="sys").map(l=>l.msg).reverse().slice(0,3).join(" ");
+    announce("Turn "+S.turn+". "+news+" "+S.alerts.filter(a=>!a.closed).length+" open alerts. "+S.ap+" action points.");
+  }
+  tutSync();
+}
+
+/* ---------- Render: game ---------- */
+function assetStatus(id){
+  const nodes=S.sc.nodes.filter(n=>n.asset===id&&!n.final);
+  const st=nodes.map(n=>S.ns[n.id]);
+  if(st.some(s=>s.status==="active"&&s.revealed))return["Compromised","c-crit"];
+  if(S.alerts.some(a=>a.tp&&a.asset===id&&!a.investigated&&!a.closed&&S.ns[a.nodeId].status==="active"))return["Alert pending","c-med"];
+  if(st.some(s=>s.status==="remediated"||s.status==="prevented"))return["Contained","c-ok"];
+  return["No confirmed threat","c-mute"];
+}
+function render(o){
+  o=o||{};
+  if(!S||S.over)return;
+  const ae=document.activeElement,fk=ae&&ae.dataset?ae.dataset.fk:null;
+  const c=S.cfg,sc=S.sc;
+  $("#g-type").textContent=sc.type;
+  $("#g-name").textContent=sc.name;
+  $("#g-diff").textContent=(S.tutorial?"Tutorial":c.label)+" difficulty";
+  $("#g-turn").textContent=S.turn+" of "+c.turns;
+  const tb=$("#g-turnbar");tb.setAttribute("aria-valuemin","1");tb.setAttribute("aria-valuemax",String(c.turns));tb.setAttribute("aria-valuenow",String(S.turn));tb.setAttribute("aria-valuetext","Turn "+S.turn+" of "+c.turns);
+  tb.firstElementChild.style.width=(S.turn/c.turns*100)+"%";
+  const apMax=c.ap+(S.escalated?1:0);
+  $("#g-ap").textContent=S.ap+" of "+apMax;
+  $("#g-pips").innerHTML=Array.from({length:Math.max(apMax,S.ap)},(_,i)=>`<span class="pip ${i<S.ap?"on":""}"></span>`).join("");
+  const imp=clamp(Math.round(S.impact),0,100);
+  $("#g-impact").textContent=imp+" / 100";
+  const ib=$("#g-impactbar");ib.setAttribute("aria-valuemin","0");ib.setAttribute("aria-valuemax","100");ib.setAttribute("aria-valuenow",String(imp));ib.setAttribute("aria-valuetext",imp+" out of 100");
+  ib.firstElementChild.style.width=imp+"%";
+  const act=activeNodes(),conf=act.filter(n=>S.ns[n.id].revealed).length;
+  $("#g-foot").textContent=String(act.length);
+  $("#g-foot-sub").textContent=conf+" confirmed";
+
+  $("#g-assets").innerHTML=sc.assets.map(a=>{const [t,cl]=assetStatus(a.id);const sel=a.id===selectedAsset;
+    return `<li><button type="button" class="asset" data-asset="${a.id}" data-fk="asset:${a.id}" aria-pressed="${sel}">
+      <span class="r1"><span>${esc(a.kind)}${a.critical?' <span class="crit-flag">CRITICAL</span>':""}</span>${S.isolated.has(a.id)?'<span class="chip c-med">Isolated</span>':""}</span>
+      <span class="r2"><span class="nm">${esc(a.name)}</span><span class="chip ${cl}">${t}</span></span></button></li>`;}).join("");
+  $("#g-target").innerHTML=sc.assets.map(a=>`<option value="${a.id}" ${a.id===selectedAsset?"selected":""}>${esc(a.name)}</option>`).join("");
+
+  const open=S.alerts.filter(a=>!a.closed);
+  $("#g-alertcount").textContent=open.length+" open";
+  $("#g-alerts").innerHTML=open.length?open.map(alertHTML).join(""):`<p class="empty">No open alerts. Strengthen controls or end the turn.</p>`;
+
+  const groups={};Object.keys(ACTIONS).forEach(k=>{const g=ACTIONS[k].group;(groups[g]=groups[g]||[]).push(k);});
+  const tgtName=assetName(selectedAsset);
+  $("#g-acts").innerHTML=Object.keys(groups).map(g=>`<p class="act-group">${esc(g)}</p><ul class="act-list" style="margin-top:.3rem">`+groups[g].map(k=>{
+    const A=ACTIONS[k],used=A.once&&S.escalated;
+    const applied=A.persistent&&S.applied.has(A.target==="global"?k:k+":"+selectedAsset);
+    const dis=S.ap<A.ap||used||applied;
+    const why=used?"Already used":applied?"Already in place":(S.ap<A.ap?"Needs "+A.ap+" AP":"");
+    return `<li><button type="button" class="act" data-act="${k}" data-fk="act:${k}" ${dis?"disabled":""}>
+      <span class="r1"><span class="nm">${esc(A.label)}</span><span class="cost">${A.ap} AP</span></span>
+      <span class="scope">${A.target==="asset"?"Target: "+esc(tgtName):"Org-wide"}${A.persistent?" | Persistent":""}${why?" | "+why:""}</span>
+      <span class="d">${esc(A.desc)}</span></button></li>`;}).join("")+`</ul>`).join("");
+
+  renderMap();
+  $("#g-log").innerHTML=S.log.map(l=>`<li><span class="t">T${l.turn}</span><span class="k-${l.kind}">${esc(l.msg)}</span></li>`).join("");
+
+  const target=o.focus||fk;
+  if(target){
+    const el=target==="h-alerts"?$("#h-alerts"):$(`[data-fk="${target}"]`);
+    if(el&&!el.disabled)el.focus({preventScroll:true});
+    else if(target.startsWith("act:")){const h=$("#h-acts");h&&h.focus({preventScroll:true});}
+  }
+  requestAnimationFrame(drawLinks);
+  tutSync();
+}
+function alertHTML(a){
+  const sev=a.investigated?a.sev:a.sevShown;
+  let body;
+  if(a.investigated){
+    let hint="",verdict;
+    if(a.tp){
+      const n=nodeDef(a.nodeId),st=S.ns[a.nodeId],resolved=st.status!=="active";
+      verdict=resolved?`<span class="verdict done">True positive: contained</span>`:`<span class="verdict tp">True positive: active threat</span>`;
+      if(S.cfg.coach&&!resolved)hint=`<div class="hint"><b>Playbook:</b> ${n.counters.map(k=>esc(ACTIONS[k].label)+(ACTIONS[k].target==="asset"?" on "+esc(assetName(n.asset)):"")).join(" <i>or</i> ")}</div>`;
+      if(a.sevShown!==a.sev)verdict+=`<span class="muted" style="font-size:.8rem;display:block">Real severity: ${a.sev} (initially reported as ${a.sevShown})</span>`;
+      body=`<div class="finding">${verdict}<span class="mitre">${esc(n.tid)} ${esc(n.tech)}</span><br>${esc(a.finding)}${hint}</div>`;
+    }else body=`<div class="finding"><span class="verdict fp">False positive</span>${esc(a.finding)}</div>`;
+    body+=`<div class="row"><button type="button" class="btn ghost sm" data-close="${a.id}" data-fk="close:${a.id}">Close alert</button></div>`;
+  }else{
+    body=`<div class="row"><button type="button" class="btn sm" data-inv="${a.id}" data-fk="inv:${a.id}" ${S.ap<1?"disabled":""}>Investigate (1 AP)</button><button type="button" class="btn ghost sm" data-dis="${a.id}" data-fk="dis:${a.id}">Dismiss</button></div>`;
+  }
+  return `<article class="alert s-${sev}" tabindex="-1" data-fk="alert:${a.id}" aria-labelledby="al-${a.id}">
+    <div class="alert-top"><span class="sev s-${sev}">${sev}</span>${a.resolved?'<span class="chip c-ok">Resolved</span>':""}</div>
+    <h3 id="al-${a.id}">${esc(a.title)}</h3><div class="meta">${esc(a.where)} | Turn ${a.turn}</div>${body}</article>`;
+}
+
+/* ---------- Attack map ---------- */
+function nodeView(n){
+  const s=S.ns[n.id],v=S.cfg.visibility,over=S.over;
+  const known=over||v==="full"||s.revealed||["remediated","prevented","executed"].includes(s.status);
+  const map={active:s.revealed?["Active","c-crit","n-active"]:["Unconfirmed","c-med","n-unconf"],remediated:["Contained","c-ok","n-remediated"],prevented:["Blocked","c-ok","n-prevented"],executed:["Objective reached","c-crit","n-executed"],unreached:["Not reached","c-mute",""]};
+  const [chip,ccls,ncls]=map[s.status];
+  if(known)return {title:n.name,sub:(n.final?"Objective | ":"")+assetName(n.asset),tid:n.tid,chip,ccls,ncls};
+  if(s.status==="active")return {title:"Unconfirmed activity",sub:assetName(n.asset),tid:"",chip,ccls,ncls};
+  if(v==="partial"&&parentsOf(S.sc,n.id).some(p=>S.ns[p.id].revealed))return {title:n.name,sub:"Possible next step | "+assetName(n.asset),tid:n.tid,chip,ccls,ncls};
+  return {title:n.final?"Unknown objective":"Unknown stage",sub:"Not yet observed",tid:"",chip,ccls,ncls:ncls+" n-unknown"};
+}
+function renderMap(){
+  const d=computeDepth(S.sc),cols=[];
+  S.sc.nodes.forEach(n=>{(cols[d[n.id]]=cols[d[n.id]]||[]).push(n);});
+  const note={full:"Full visibility: every possible stage is shown.",partial:"Partial visibility: confirmed stages and their possible next steps are named.",hidden:"Hidden visibility: only stages you have confirmed are named."}[S.cfg.visibility];
+  $("#g-mapnote").textContent=note+" Lines show possible attacker moves.";
+  $("#g-map").innerHTML=`<svg class="map-svg" id="g-svg" aria-hidden="true"></svg>`+cols.filter(Boolean).map((col,i)=>{
+    const head=col.every(n=>n.final)?"Objectives":i===0?"Entry":"Step "+(i+1);
+    return `<div class="map-col"><div class="map-col-h">${head}</div><ul>${col.map(n=>{const v=nodeView(n);
+      const nextNames=(n.next||[]).map(id=>nodeView(nodeDef(id)).title);
+      return `<li class="node ${v.ncls} ${n.final?"n-final":""}" id="mn-${n.id}">
+        <span class="chip ${v.ccls}">${v.chip}</span><div class="nt">${esc(v.title)}</div><div class="ns">${esc(v.sub)}${v.tid?' | <span class="mitre">'+esc(v.tid)+"</span>":""}</div>
+        ${nextNames.length?`<span class="sr-only">Leads to: ${esc(nextNames.join(", "))}.</span>`:""}</li>`;}).join("")}</ul></div>`;}).join("");
+}
+function drawLinks(){
+  const wrap=$("#g-map"),svg=$("#g-svg");if(!wrap||!svg||!S||$("#scr-game").hidden)return;
+  const wb=wrap.getBoundingClientRect();
+  svg.setAttribute("width",wrap.scrollWidth);svg.setAttribute("height",wrap.scrollHeight);
+  let h="";
+  S.sc.nodes.forEach(n=>(n.next||[]).forEach(cid=>{
+    const a=$("#mn-"+n.id),b=$("#mn-"+cid);if(!a||!b)return;
+    const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
+    const x1=ra.right-wb.left,y1=ra.top+ra.height/2-wb.top,x2=rb.left-wb.left,y2=rb.top+rb.height/2-wb.top,dx=Math.max(20,(x2-x1)/2);
+    const cs=S.ns[cid].status,ps=S.ns[n.id].status;
+    const cls=cs==="prevented"?"e-blocked":(cs==="remediated"?"e-fixed":((cs==="active"||cs==="executed")&&ps!=="unreached")?"e-taken":"e-idle");
+    h+=`<path class="${cls}" d="M${x1} ${y1} C${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}"/>`;
+  }));
+  svg.innerHTML=h;
+}
+window.addEventListener("resize",()=>requestAnimationFrame(drawLinks));
+
+/* ---------- Debrief ---------- */
+function computeScore(){
+  const st=S.stats,win=S.result==="win";
+  const contained=S.path.filter(p=>p.ev==="remediated").length;
+  const base={win:600,timeout:250,outage:150,breach:0}[S.result];
+  const raw=Math.max(0,Math.round(base+contained*50+st.informed*20+st.prevented*70+(S.escalated?40:0)
+    -Math.min(S.impact,100)*3-st.wasted*40-st.dismissedTP*60-st.recompromised*25-(win?(S.turn-1)*15:0)));
+  const grade=raw>=900?"A":raw>=750?"B":raw>=600?"C":raw>=400?"D":"F";
+  return {raw,score:Math.round(raw*S.sm),grade};
+}
+function endGame(result,finalId){
+  S.over=true;S.result=result;S.finalId=finalId||null;S.final=computeScore();
+  renderDebrief();show("debrief","#d-title");
+  const t={win:"Threat eradicated.",breach:"Breach. The attacker reached an objective.",outage:"Business impact limit reached.",timeout:"Shift ended with the attacker still active."}[result];
+  announce(t+" Score "+S.final.score+", grade "+S.final.grade+".");
+  tutSync();
+}
+function stageOutcome(n){
+  const s=S.ns[n.id];
+  if(n.final)return s.status==="executed"?["Executed: objective reached","c-crit"]:["Not reached","c-ok"];
+  return {unreached:["Not reached","c-mute"],prevented:["Blocked by a control in place","c-ok"],active:["Still active at end","c-crit"],
+    remediated:["Contained on turn "+s.fixed+" with "+(s.by&&ACTIONS[s.by]?ACTIONS[s.by].label.toLowerCase():"a response"),"c-ok"]}[s.status];
+}
+function renderDebrief(){
+  const r=S.result,f=S.final,st=S.stats,sc=S.sc;
+  const titles={win:"Threat eradicated",breach:"Breach: the attacker reached an objective",outage:"Business impact limit reached",timeout:"Shift ended with the attacker still active"};
+  const texts={win:"You removed every attacker foothold before any objective was reached.",
+    breach:"The attacker completed "+(S.finalId?nodeDef(S.finalId).name.toLowerCase():"an objective")+". Review where earlier action could have broken the chain.",
+    outage:"Combined attack damage and response disruption took operations offline. Balance containment with business continuity.",
+    timeout:"The attacker kept a foothold through the end of the shift."};
+  $("#d-result").className="result "+(r==="win"?"win":"lose");
+  $("#d-result").innerHTML=`<div><p class="eyebrow">${esc(sc.name)} | ${esc(S.tutorial?"Tutorial":S.cfg.label)} difficulty</p><h1 id="d-title" tabindex="-1">${titles[r]}</h1><p class="muted" style="max-width:65ch">${texts[r]}</p></div>
+    <div class="scorebox"><div style="display:flex;gap:1.2rem;align-items:baseline;justify-content:center"><div><div class="score">${f.score}</div><div class="muted" style="font-size:.8rem">points</div></div><div><div class="grade">${f.grade}</div><div class="muted" style="font-size:.8rem">grade</div></div></div><div class="muted" style="font-size:.78rem;margin-top:.4rem">${f.raw} base x ${S.sm.toFixed(2)} difficulty</div></div>`;
+  const items=[["Turns used",S.turn+" of "+S.cfg.turns],["Business impact",Math.min(Math.round(S.impact),100)+" / 100"],["Response disruption",st.disruption],["Actions taken",st.actions],
+    ["Evidence-based fixes",st.informed],["Attacks blocked in advance",st.prevented],["Wasted actions",st.wasted],["Real alerts dismissed",st.dismissedTP],
+    ["False positives investigated",st.fpInvestigated],["Re-compromises",st.recompromised],["IR team activated",S.escalated?"Yes":"No"]];
+  $("#d-stats").innerHTML=items.map(i=>`<div class="stat"><div class="l">${i[0]}</div><div class="v">${esc(i[1])}</div></div>`).join("");
+  const evTxt={reached:["Attacker reached","k-warn"],recompromised:["Attacker regained","k-bad"],prevented:["Blocked in advance","k-good"],remediated:["You contained","k-good"],executed:["Objective reached","k-bad"]};
+  $("#d-timeline").innerHTML=S.path.map(p=>{const n=nodeDef(p.id),[t,k]=evTxt[p.ev];
+    return `<li class="${k}"><span class="tt">Turn ${p.turn} | ${t}</span><br><b>${esc(n.name)}</b> <span class="mitre">${esc(n.tid)}</span><br><span class="muted">${esc(assetName(n.asset))}${p.by?" | "+esc(ACTIONS[p.by].label):""}</span></li>`;}).join("");
+  $("#d-table").innerHTML=`<caption>Every stage in this scenario, including branches the attacker did not take.</caption><thead><tr><th scope="col">Stage</th><th scope="col">MITRE ATT&amp;CK</th><th scope="col">Asset</th><th scope="col">Outcome</th><th scope="col">Effective responses</th><th scope="col">Lesson</th></tr></thead><tbody>`+
+    sc.nodes.map(n=>{const [t,c]=stageOutcome(n);return `<tr><th scope="row" style="text-transform:none;letter-spacing:0;font-size:.86rem;color:var(--text)">${esc(n.name)}${n.route?`<br><span class="muted" style="font-weight:500">${esc(n.route)}</span>`:""}</th><td><span class="mitre">${esc(n.tid)}</span><br>${esc(n.tech)}</td><td>${esc(assetName(n.asset))}</td><td><span class="chip ${c}">${esc(t)}</span></td><td>${n.counters.length?n.counters.map(k=>esc(ACTIONS[k].label)).join("<br>"):'<span class="muted">None. Stop earlier stages.</span>'}</td><td>${esc(n.lesson)}</td></tr>`;}).join("")+"</tbody>";
+  const unused=sc.nodes.filter(n=>!n.final&&S.ns[n.id].status==="unreached");
+  $("#d-routes").innerHTML=unused.length?unused.map(n=>`<li><b>${esc(n.name)}</b>${n.route?" ("+esc(n.route)+")":""}: reachable from ${esc(parentsOf(sc,n.id).map(p=>p.name).join(" or "))}. ${esc(n.lesson)}</li>`).join(""):"<li>The attacker reached every stage in this scenario.</li>";
+  const tips=[];
+  if(st.wasted)tips.push("You took "+st.wasted+" action(s) with no effect. Investigate first so each response targets confirmed activity.");
+  if(st.dismissedTP)tips.push("You dismissed "+st.dismissedTP+" real alert(s) without investigating. Severity alone does not tell you whether an alert is real.");
+  if(S.cfg.mask&&S.alerts.some(a=>a.tp&&a.sevShown!==a.sev))tips.push("Severity masking was on. Several real alerts were reported lower than their true severity, as often happens with novel attacks.");
+  if(st.recompromised)tips.push("The attacker regained access "+st.recompromised+" time(s). One-time fixes do not hold while an earlier foothold is still active. Work from the entry point forward.");
+  if(st.prevented)tips.push("Your persistent controls blocked "+st.prevented+" attacker move(s) before they happened. That is defense in depth working.");
+  if(st.doubleMoves)tips.push("The adaptive attacker moved twice in "+st.doubleMoves+" turn(s). Fast attackers reward early containment over perfect investigation.");
+  if(!S.escalated)tips.push("You did not activate the IR team. Escalating early adds capacity and starts the right communications.");
+  if(st.disruption>=30)tips.push("Your response caused high disruption ("+st.disruption+"). Prefer targeted actions over isolating critical systems when a lighter control works.");
+  if(r==="win"&&tips.length<=1)tips.push("Clean response. Try a higher difficulty or switch the map to hidden visibility.");
+  $("#d-tips").innerHTML=tips.map(t=>`<li>${esc(t)}</li>`).join("");
+}
+function exportCSV(){
+  const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+  const sc=S.sc,st=S.stats,c=S.cfg;
+  const rows=[["Scenario","Type","Difficulty","AP per turn","Turn limit","False alerts per turn","Attacker behavior","Map visibility","Coach hints","Masked severity","Head start","Result","Score","Base score","Multiplier","Grade","Turns used","Business impact","Disruption","Actions","Evidence-based fixes","Blocked in advance","Wasted actions","Real alerts dismissed","Re-compromises","IR activated","Date"],
+    [sc.name,sc.type,S.tutorial?"Tutorial":c.label,c.ap,c.turns,c.noise,c.behavior,c.visibility,c.coach?"Yes":"No",c.mask?"Yes":"No",c.headStart?"Yes":"No",S.result,S.final.score,S.final.raw,S.sm,S.final.grade,S.turn,Math.min(Math.round(S.impact),100),st.disruption,st.actions,st.informed,st.prevented,st.wasted,st.dismissedTP,st.recompromised,S.escalated?"Yes":"No",new Date().toISOString()],
+    [],["Turn","Event","Stage","MITRE ID","Asset","Response"]];
+  S.path.forEach(p=>{const n=nodeDef(p.id);rows.push([p.turn,p.ev,n.name,n.tid,assetName(n.asset),p.by?ACTIONS[p.by].label:""]);});
+  rows.push([],["Stage","Route","MITRE ID","Technique","Asset","Outcome","Lesson"]);
+  sc.nodes.forEach(n=>rows.push([n.name,n.route||"",n.tid,n.tech,assetName(n.asset),stageOutcome(n)[0],n.lesson]));
+  const blob=new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="BreachPoint_"+sc.name.replace(/[^A-Za-z0-9]+/g,"_")+"_results.csv";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);toast("Results exported as CSV.");
+}
+
+/* ---------- Tutorial ---------- */
+const TUT={on:false,i:0,steps:[
+  {title:"Welcome to your first shift",body:"<p>You are the incident responder on duty. An attacker is inside the network and is working toward an objective, in this case encrypting the file server.</p><p>This short tutorial walks through one real response. It takes about three minutes. You can exit at any time.</p>"},
+  {title:"Your mission status",target:"#kpis",body:"<p><b>Turn</b> is the hour of your shift. <b>Action points</b> are what you spend each turn. <b>Business impact</b> rises while threats stay active and when your actions disrupt operations. At 100 the business goes offline.</p><p><b>Active footholds</b> counts places the attacker currently controls.</p>"},
+  {title:"Investigate the real alert",target:"#pane-alerts",wait:"Select Investigate on the invoice attachment alert.",check:()=>S&&S.alerts.some(a=>a.tp&&a.investigated),
+    body:"<p>The queue mixes real attacks with harmless noise. Investigating costs 1 AP and tells you whether an alert is real and which MITRE ATT&amp;CK technique is involved.</p>"},
+  {title:"Read the finding, then watch the attacker move",target:"#pane-alerts",wait:"Select End turn at the top of the screen.",check:()=>S&&S.turn>=2,
+    body:"<p>Confirmed. The <b>Playbook</b> hint shows which responses work. Before acting, let us see what an attacker does with one free hour.</p>"},
+  {title:"Read the attack path map",target:"#pane-map",body:"<p>The attacker moved from the email to <b>Workstation FIN-07</b>. Red lines show moves the attacker made. Dashed lines are possible next moves.</p><p>Notice the <b>branch</b>: from the workstation, the attacker can steal credentials <i>or</i> scan file shares. Blocking one route can push an attacker to the other.</p>"},
+  {title:"Contain the entry point",target:"#pane-assets",wait:"Select Email Gateway, then choose Purge malicious email and mailbox rules.",check:()=>S&&["remediated","prevented"].includes(S.ns.t1&&S.ns.t1.status),
+    body:"<p>Start where the attacker got in. Select an asset in <b>Environment</b>, then pick an action in <b>Response actions</b>. Fixing the root cause keeps the attacker from coming back.</p>"},
+  {title:"Isolate the infected workstation",target:"#pane-acts",wait:"Investigate the workstation alert, select Workstation FIN-07, then choose Isolate asset. End the turn if you run out of AP.",check:()=>S&&(S.over||S.ns.t2&&S.ns.t2.status!=="active"),
+    body:"<p>Isolation is a <b>persistent</b> control. It removes the foothold now and stays in place to block future moves on that asset.</p><p>Investigating first earns an evidence-based fix bonus.</p>"},
+  {title:"Clear any remaining footholds",target:"#pane-map",wait:"Contain every active stage shown on the map.",check:()=>S&&S.over,skipIf:()=>S&&S.over,
+    body:"<p>The attacker moved further while you worked. Use the map and alert queue to find what is still active, then contain it.</p>"},
+  {title:"Your debrief",target:"#d-result",screen:"debrief",last:true,
+    body:"<p>Every mission ends with a debrief: your score and grade, how the attack unfolded, stages the attacker never reached, and coaching notes. You can export results as CSV.</p><p>Next, pick a scenario and choose <b>Recruit</b> or <b>Analyst</b> difficulty. Good luck on shift.</p>"}
+]};
+function tutStart(){
+  closeDialogs();
+  const cfg={preset:"tutorial",label:"Tutorial",ap:4,turns:10,noise:1,behavior:"methodical",visibility:"full",coach:true,mask:false,headStart:false,impact:0.75};
+  TUT.on=true;TUT.i=0;$("#tut").hidden=false;$("#tut").classList.remove("min");$("#tut-min").setAttribute("aria-expanded","true");$("#tut-min").textContent="Minimize";
+  startGame(TUTORIAL_SC,cfg,{tutorial:true});
+  tutShow(true);
+}
+function tutEnd(){
+  TUT.on=false;$("#tut").hidden=true;$$(".tut-target").forEach(e=>e.classList.remove("tut-target"));
+}
+function tutShow(focus){
+  let st=TUT.steps[TUT.i];
+  while(st&&((st.skipIf&&st.skipIf())||(st.check&&st.check()&&!st.last))){TUT.i++;st=TUT.steps[TUT.i];}
+  if(!st){tutEnd();return;}
+  $$(".tut-target").forEach(e=>e.classList.remove("tut-target"));
+  $("#tut-step").textContent="Step "+(TUT.i+1)+" of "+TUT.steps.length;
+  $("#tut-bar").style.width=((TUT.i+1)/TUT.steps.length*100)+"%";
+  $("#tut-title").textContent=st.title;
+  $("#tut-body").innerHTML=st.body;
+  const w=$("#tut-wait");
+  if(st.wait){w.hidden=false;w.innerHTML='<span aria-hidden="true">&#9654;</span><span><span class="sr-only">Your task: </span>'+esc(st.wait)+"</span>";}else w.hidden=true;
+  $("#tut-next").hidden=!!st.wait;
+  $("#tut-next").textContent=st.last?"Finish tutorial":"Next";
+  $("#tut-back").hidden=TUT.i===0||!!TUT.steps[TUT.i-1].check||!!st.screen;
+  if(st.target){const t=$(st.target);if(t){t.classList.add("tut-target");if(!focus)t.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"nearest"});}}
+  if(focus)$("#tut-title").focus({preventScroll:true});
+}
+function tutSync(){
+  if(!TUT.on)return;
+  const st=TUT.steps[TUT.i];
+  if(S&&S.over&&!st.screen){TUT.i=TUT.steps.length-1;tutShow(false);return;}
+  if(st&&st.check&&st.check()){TUT.i++;tutShow(false);}
+}
+
+/* ---------- Dialogs ---------- */
+function openDialog(id){const d=$("#"+id);if(!d.open)d.showModal();}
+function closeDialogs(){$$("dialog[open]").forEach(d=>d.close());}
+
+/* ---------- Events ---------- */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const ds=b.dataset;
+  if(ds.go==="home"){if(S&&!S.over&&!$("#scr-game").hidden){openDialog("dlg-confirm");return;}if(TUT.on)tutEnd();return show("home");}
+  if(ds.setup)return openSetup(ds.setup);
+  if("tutStart" in ds)return tutStart();
+  if(ds.open){openDialog(ds.open);return;}
+  if("closeDlg" in ds){b.closest("dialog").close();return;}
+  if(ds.asset){selectedAsset=ds.asset;render({focus:"asset:"+ds.asset});announce(assetName(ds.asset)+" selected as target.");return;}
+  if(ds.inv)return investigate(+ds.inv);
+  if(ds.dis)return dismiss(+ds.dis);
+  if(ds.close){const a=S.alerts.find(x=>x.id===+ds.close);if(a)a.closed=true;const open=S.alerts.filter(x=>!x.closed);render({focus:open.length?"alert:"+open[0].id:"h-alerts"});return;}
+  if(ds.act)return doAction(ds.act);
+});
+$("#btn-browse").addEventListener("click",()=>{const h=$("#sc-heading");h.scrollIntoView({behavior:reduced()?"auto":"smooth"});h.focus({preventScroll:true});});
+$("#diffs").addEventListener("change",e=>{if(e.target.name!=="diff")return;setup.cfg=presetCfg(setup.sc,e.target.value);setControls();syncSetup();});
+$("#custom-grid").addEventListener("change",e=>{
+  const k=e.target.dataset.cf;if(!k)return;
+  let v=e.target.type==="checkbox"?e.target.checked:e.target.value;
+  if(["ap","turns","noise"].includes(k))v=parseInt(v,10);
+  if(k==="impact")v=parseFloat(v);
+  setup.cfg[k]=v;setup.cfg.preset="custom";setup.cfg.label="Custom";syncSetup();
+});
+$("#btn-start").addEventListener("click",()=>{if(TUT.on)tutEnd();startGame(setup.sc,setup.cfg);});
+$("#g-target").addEventListener("change",e=>{selectedAsset=e.target.value;render({keep:true});$("#g-target").focus();});
+$("#btn-end").addEventListener("click",endTurn);
+$("#btn-quit").addEventListener("click",()=>openDialog("dlg-confirm"));
+$("#cf-yes").addEventListener("click",()=>{closeDialogs();if(TUT.on)tutEnd();S=null;show("home");});
+$("#btn-replay").addEventListener("click",()=>{if(S&&S.tutorial)return tutStart();const sc=SCENARIOS.find(s=>s.id===lastSetup.scId);startGame(sc,lastSetup.cfg);});
+$("#btn-change").addEventListener("click",()=>{if(TUT.on)tutEnd();const id=(S&&S.tutorial)?"s1":lastSetup.scId;openSetup(id,S&&!S.tutorial?lastSetup.cfg:null);});
+$("#btn-csv").addEventListener("click",exportCSV);
+$("#tut-next").addEventListener("click",()=>{const st=TUT.steps[TUT.i];if(st.last){tutEnd();show("home");return;}TUT.i++;tutShow(true);});
+$("#tut-back").addEventListener("click",()=>{if(TUT.i>0){TUT.i--;tutShow(true);}});
+$("#tut-exit").addEventListener("click",()=>{tutEnd();announce("Tutorial closed. You can keep playing this training mission.");});
+$("#tut-min").addEventListener("click",e=>{const p=$("#tut"),m=p.classList.toggle("min");e.currentTarget.setAttribute("aria-expanded",String(!m));e.currentTarget.textContent=m?"Expand":"Minimize";});
+
+const sets={theme:"#set-theme",text:"#set-text"},checks={contrast:"#set-contrast",motion:"#set-motion",keys:"#set-keys",announce:"#set-announce"};
+Object.keys(sets).forEach(k=>{const el=$(sets[k]);el.value=prefs[k];el.addEventListener("change",()=>{prefs[k]=el.value;applyPrefs();});});
+Object.keys(checks).forEach(k=>{const el=$(checks[k]);el.checked=!!prefs[k];el.addEventListener("change",()=>{prefs[k]=el.checked;applyPrefs();});});
+
+document.addEventListener("keydown",e=>{
+  if(!prefs.keys||e.ctrlKey||e.metaKey||e.altKey)return;
+  const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="SELECT"||t.tagName==="TEXTAREA"||t.isContentEditable))return;
+  if($("dialog[open]"))return;
+  if(e.key==="?"){e.preventDefault();openDialog("dlg-keys");return;}
+  if($("#scr-game").hidden||!S||S.over)return;
+  const k=e.key.toLowerCase(),go={a:"#h-alerts",r:"#h-acts",v:"#h-assets",m:"#h-map",l:"#h-log"}[k];
+  if(k==="e"){e.preventDefault();endTurn();return;}
+  if(go){e.preventDefault();const h=$(go);h.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"});h.focus({preventScroll:true});}
+});
+
+applyPrefs();
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("preload")));
+renderHome();
+$$(".screen").forEach(x=>{x.hidden=x.id!=="scr-home";});
+window.__bp={get S(){return S;},TUT};
+})();
+</script>
+</body>
+</html>
