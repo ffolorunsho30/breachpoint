@@ -4,7 +4,7 @@ BreachPoint is a browser-based incident response training game. You play the res
 
 Every attack stage is mapped to a real **MITRE ATT&CK** technique, and every mission ends with a debrief you can export as CSV.
 
-**[Play BreachPoint]([https://www.linkedin.com/safety/go?url=https%3A%2F%2Fgithub.com%2Fffolorunsho30%2Fbreachpoint&trk=flagship-messaging-web&messageThreadUrn=urn%3Ali%3AmessagingThread%3A2-MTMyZGI4N2QtOGU5Ni00MDE3LWE1YTEtMjI2Y2QxOTIyYzRiXzIwMA%3D%3D](https://ffolorunsho30.github.io/breachpoint/)**
+**[Play BreachPoint](https://ffolorunsho30.github.io/breachpoint/)**
 
 ![BreachPoint home screen](docs/screenshots/home.png)
 
